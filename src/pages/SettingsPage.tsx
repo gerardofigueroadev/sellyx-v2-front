@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { listPrinters, getSavedPrinter, savePrinter } from '../hooks/usePrinterStore';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 import API_URL from '../config';
 const API = `${API_URL}/api`;
@@ -60,7 +61,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function Input({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
   return (
     <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-      className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
   );
 }
 
@@ -97,11 +98,11 @@ function TabEmpresa({ token }: { token: string }) {
 
   return (
     <div className="max-w-xl">
-      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-6 space-y-4">
+      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-6 space-y-4 m:p-4">
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-12 h-12 bg-blue-600/20 rounded-xl flex items-center justify-center text-2xl">🏢</div>
-          <div>
-            <h3 className="text-white font-bold">{org?.name}</h3>
+          <div className="w-12 h-12 bg-blue-600/20 rounded-xl flex items-center justify-center text-2xl m:shrink-0">🏢</div>
+          <div className="m:min-w-0">
+            <h3 className="text-white font-bold m:break-words">{org?.name}</h3>
             <p className="text-slate-500 text-xs">
               Datos de la organización
               {org?.code && <span className="ml-2 font-mono text-blue-400/80">· código: {org.code}</span>}
@@ -115,7 +116,7 @@ function TabEmpresa({ token }: { token: string }) {
         <Field label="RUC / NIT / Tax ID">
           <Input value={form.taxId} onChange={v => setForm(f => ({ ...f, taxId: v }))} placeholder="Ej: 20123456789" />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 m:grid-cols-1">
           <Field label="Email">
             <Input value={form.email} onChange={v => setForm(f => ({ ...f, email: v }))} placeholder="contacto@empresa.com" />
           </Field>
@@ -129,7 +130,7 @@ function TabEmpresa({ token }: { token: string }) {
 
         <div className="pt-2">
           <button onClick={handleSave} disabled={saving}
-            className="bg-blue-600 hover:bg-blue-500 disabled:bg-blue-800 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition disabled:cursor-not-allowed flex items-center gap-2">
+            className="bg-blue-600 hover:bg-blue-500 disabled:bg-blue-800 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition disabled:cursor-not-allowed flex items-center gap-2 m:w-full m:justify-center">
             {saving && <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full inline-block" />}
             {saving ? 'Guardando...' : 'Guardar cambios'}
           </button>
@@ -196,7 +197,7 @@ function TabSucursales({ token }: { token: string }) {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-4 m:flex-wrap m:gap-2">
         <p className="text-slate-400 text-sm">{branches.length} sucursal(es)</p>
         <button onClick={openCreate} className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition">
           <span>+</span> Nueva sucursal
@@ -218,18 +219,18 @@ function TabSucursales({ token }: { token: string }) {
           {branches.map(b => (
             <div key={b.id} className={`bg-slate-800 border rounded-xl p-4 flex flex-col gap-3 ${b.isActive ? 'border-slate-700/50' : 'border-slate-700/20 opacity-60'}`}>
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 m:min-w-0">
                   <span className="text-2xl">🏪</span>
-                  <div>
-                    <p className="text-white font-semibold text-sm">{b.name}</p>
+                  <div className="m:min-w-0">
+                    <p className="text-white font-semibold text-sm m:break-words">{b.name}</p>
                     <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${b.isActive ? 'bg-green-500/15 text-green-400' : 'bg-slate-700 text-slate-500'}`}>
                       {b.isActive ? 'Activa' : 'Inactiva'}
                     </span>
                   </div>
                 </div>
               </div>
-              {b.address && <p className="text-slate-500 text-xs">📍 {b.address}</p>}
-              {b.phone && <p className="text-slate-500 text-xs">📞 {b.phone}</p>}
+              {b.address && <p className="text-slate-500 text-xs m:break-words">📍 {b.address}</p>}
+              {b.phone && <p className="text-slate-500 text-xs m:break-words">📞 {b.phone}</p>}
               <div className="flex gap-2 pt-1 border-t border-slate-700/40">
                 <button onClick={() => openEdit(b)} className="flex-1 py-1.5 rounded-lg text-xs border border-slate-600 text-slate-400 hover:text-blue-400 hover:border-blue-500/40 hover:bg-blue-500/5 transition">✏️ Editar</button>
                 <button onClick={() => setDeleteId(b.id)} className="p-1.5 rounded-lg text-slate-600 hover:text-red-400 hover:bg-red-500/10 transition">🗑️</button>
@@ -243,11 +244,11 @@ function TabSucursales({ token }: { token: string }) {
       {showModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 m:px-4">
               <h2 className="text-white font-bold">{editing ? 'Editar sucursal' : 'Nueva sucursal'}</h2>
               <button onClick={() => setShowModal(false)} className="text-slate-500 hover:text-white text-xl">✕</button>
             </div>
-            <div className="p-6 space-y-4 overflow-y-auto flex-1">
+            <div className="p-6 space-y-4 overflow-y-auto flex-1 m:p-4">
               <Field label="Nombre *">
                 <Input value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} placeholder="Ej: Sucursal Centro" />
               </Field>
@@ -268,7 +269,7 @@ function TabSucursales({ token }: { token: string }) {
                 </button>
               </div>
             </div>
-            <div className="flex gap-3 px-6 py-4 border-t border-slate-700">
+            <div className="flex gap-3 px-6 py-4 border-t border-slate-700 m:px-4">
               <button onClick={() => setShowModal(false)} className="flex-1 bg-slate-700 hover:bg-slate-600 text-white py-2.5 rounded-xl text-sm font-medium transition">Cancelar</button>
               <button onClick={handleSave} disabled={saving} className="flex-1 bg-blue-600 hover:bg-blue-500 disabled:bg-blue-800 text-white py-2.5 rounded-xl text-sm font-medium transition disabled:cursor-not-allowed flex items-center justify-center gap-2">
                 {saving && <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full inline-block" />}
@@ -319,28 +320,28 @@ function ResetPasswordModal({ user, token, onClose, onDone }: {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-800 shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between border-b border-slate-700 px-6 py-4">
-          <div>
+        <div className="flex items-center justify-between border-b border-slate-700 px-6 py-4 m:px-4">
+          <div className="m:min-w-0">
             <h3 className="text-white font-bold">Restablecer contraseña</h3>
-            <p className="text-slate-400 text-sm mt-0.5">{user.name} · @{user.username}</p>
+            <p className="text-slate-400 text-sm mt-0.5 m:break-words">{user.name} · @{user.username}</p>
           </div>
           <button onClick={onClose} className="text-slate-500 hover:text-white text-xl">✕</button>
         </div>
-        <div className="p-6 space-y-4 overflow-y-auto flex-1">
+        <div className="p-6 space-y-4 overflow-y-auto flex-1 m:p-4">
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1.5">Nueva contraseña *</label>
             <input type="password" value={password} onChange={e => setPassword(e.target.value)}
               placeholder="Mínimo 6 caracteres" autoFocus
-              className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-400 mb-1.5">Confirmar contraseña *</label>
             <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)}
               placeholder="Repite la contraseña"
-              className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
           </div>
         </div>
-        <div className="flex gap-3 px-6 py-4 border-t border-slate-700">
+        <div className="flex gap-3 px-6 py-4 border-t border-slate-700 m:px-4">
           <button onClick={onClose} className="flex-1 bg-slate-700 hover:bg-slate-600 text-white py-2.5 rounded-xl text-sm font-medium transition">Cancelar</button>
           <button onClick={handleSave} disabled={saving}
             className="flex-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
@@ -379,17 +380,17 @@ function CreateUserModal({ token, roles, branches, onClose, onCreated }: {
     onClose();
   };
 
-  const inputCls = "w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500";
+  const inputCls = "w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-800 shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between border-b border-slate-700 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-slate-700 px-6 py-4 m:px-4">
           <h3 className="text-white font-bold">Nuevo usuario</h3>
           <button onClick={onClose} className="text-slate-500 hover:text-white text-xl">✕</button>
         </div>
-        <div className="p-6 space-y-4 overflow-y-auto flex-1">
-          <div className="grid grid-cols-2 gap-3">
+        <div className="p-6 space-y-4 overflow-y-auto flex-1 m:p-4">
+          <div className="grid grid-cols-2 gap-3 m:grid-cols-1">
             <div>
               <label className="block text-xs font-medium text-slate-400 mb-1.5">Nombre *</label>
               <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
@@ -406,7 +407,7 @@ function CreateUserModal({ token, roles, branches, onClose, onCreated }: {
             <input type="password" value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
               placeholder="Mínimo 6 caracteres" className={inputCls} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 m:grid-cols-1">
             <div>
               <label className="block text-xs font-medium text-slate-400 mb-1.5">Rol *</label>
               <select value={form.roleId} onChange={e => setForm(f => ({ ...f, roleId: +e.target.value }))}
@@ -424,7 +425,7 @@ function CreateUserModal({ token, roles, branches, onClose, onCreated }: {
             </div>
           </div>
         </div>
-        <div className="flex gap-3 px-6 py-4 border-t border-slate-700">
+        <div className="flex gap-3 px-6 py-4 border-t border-slate-700 m:px-4">
           <button onClick={onClose} className="flex-1 bg-slate-700 hover:bg-slate-600 text-white py-2.5 rounded-xl text-sm font-medium transition">Cancelar</button>
           <button onClick={handleSave} disabled={saving}
             className="flex-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
@@ -448,6 +449,7 @@ function TabUsuarios({ token, roles, rolesLoading }: { token: string; roles: Rol
   const [showCreate, setShowCreate]   = useState(false);
   const [resettingUser, setResettingUser] = useState<UserRecord | null>(null);
   const [deletingId, setDeletingId]   = useState<number | null>(null);
+  const isMobile = useIsMobile();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -512,7 +514,7 @@ function TabUsuarios({ token, roles, rolesLoading }: { token: string; roles: Rol
         </div>
       )}
 
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex items-center justify-between m:flex-wrap m:gap-2">
         <p className="text-slate-400 text-sm">{!loading && `${users.length} usuario(s)`}</p>
         <div className="flex gap-2">
           <button onClick={load} className="text-xs text-slate-400 hover:text-white hover:bg-slate-700 px-3 py-1.5 rounded-lg transition">↻</button>
@@ -523,6 +525,83 @@ function TabUsuarios({ token, roles, rolesLoading }: { token: string; roles: Rol
         </div>
       </div>
 
+      {isMobile ? (
+        /* Celular (solo web): lista de tarjetas en vez de la tabla de 6 columnas */
+        <div className="space-y-3">
+          {loading ? (
+            Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-36 rounded-xl bg-slate-800 border border-slate-700/50 animate-pulse" />)
+          ) : users.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-500">No hay usuarios</p>
+          ) : (
+            users.map(user => {
+              const isSelf  = user.id === currentUser?.id;
+              const isAdmin = user.role?.name === 'admin';
+              return (
+                <div key={user.id} className="rounded-xl border border-slate-700/50 bg-slate-800 p-3 space-y-3">
+                  <div className="flex items-start gap-3">
+                    <Avatar name={user.name} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-white break-words">
+                        {user.name}
+                        {isSelf && <span className="ml-2 text-xs text-blue-400 font-medium">(tú)</span>}
+                      </p>
+                      <p className="text-xs text-slate-400 break-all">@{user.username}</p>
+                    </div>
+                    <span className={`shrink-0 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${user.isActive ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                      {user.isActive ? 'Activo' : 'Inactivo'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <div className="min-w-0">
+                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Rol</p>
+                      {rolesLoading ? <div className="h-8 w-full rounded bg-slate-700 animate-pulse" /> : isSelf ? (
+                        <div className="flex items-center gap-2 h-8">
+                          <RoleBadge name={user.role?.name ?? ''} />
+                          <span className="text-xs text-slate-600" title="No puedes cambiar tu propio rol">🔒</span>
+                        </div>
+                      ) : (
+                        <select value={user.role?.id ?? ''} disabled={updatingId === user.id}
+                          onChange={e => patchUser(user.id, { roleId: Number(e.target.value) })}
+                          className={`${selectCls} m:w-full m:text-base`}>
+                          {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                        </select>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Sucursal</p>
+                      {isAdmin ? (
+                        <span className="text-xs text-slate-500 italic flex items-center gap-1 h-8">🏢 Toda la empresa</span>
+                      ) : (
+                        <select value={user.branch?.id ?? ''} disabled={updatingId === user.id}
+                          onChange={e => patchUser(user.id, { branchId: e.target.value ? Number(e.target.value) : null })}
+                          className={`${selectCls} m:w-full m:text-base`}>
+                          <option value="">Sin sucursal</option>
+                          {branches.filter(b => b.isActive).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                        </select>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-700/40">
+                    {updatingId === user.id && <span className="mr-auto animate-spin w-3.5 h-3.5 border-2 border-blue-400 border-t-transparent rounded-full inline-block" />}
+                    <button
+                      onClick={() => setResettingUser(user)}
+                      className="flex items-center gap-1.5 rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-300 hover:text-amber-400 hover:border-amber-500/40 transition">
+                      🔑 Contraseña
+                    </button>
+                    {!isSelf && (
+                      <button
+                        onClick={() => setDeletingId(user.id)}
+                        className="flex items-center gap-1.5 rounded-lg border border-slate-600 px-3 py-1.5 text-xs text-slate-300 hover:text-red-400 hover:border-red-500/40 transition">
+                        🗑️ Eliminar
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      ) : (
       <div className="overflow-hidden rounded-xl border border-slate-700/50">
         <table className="w-full text-left">
           <thead>
@@ -614,6 +693,7 @@ function TabUsuarios({ token, roles, rolesLoading }: { token: string; roles: Rol
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 }
@@ -655,7 +735,7 @@ function RoleModal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-800 shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between border-b border-slate-700 px-6 py-4 shrink-0">
+        <div className="flex items-center justify-between border-b border-slate-700 px-6 py-4 shrink-0 m:px-4">
           <div>
             <h3 className="text-lg font-bold text-white">{mode === 'create' ? 'Nuevo rol' : 'Editar rol'}</h3>
             {mode === 'edit' && <p className="text-sm text-slate-400 capitalize">{role?.name}</p>}
@@ -663,19 +743,19 @@ function RoleModal({
           <button onClick={onClose} className="text-slate-500 hover:text-white text-xl">✕</button>
         </div>
 
-        <div className="overflow-y-auto flex-1 px-6 py-4 space-y-4">
+        <div className="overflow-y-auto flex-1 px-6 py-4 space-y-4 m:px-4">
           {/* Name & description — editable only for custom roles */}
           {!isSystemRole && (
             <>
               <div>
                 <label className="block text-xs font-medium text-slate-400 mb-1.5">Nombre del rol *</label>
                 <input value={name} onChange={e => setName(e.target.value)} placeholder="Ej: Supervisor"
-                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-400 mb-1.5">Descripción</label>
                 <input value={description} onChange={e => setDescription(e.target.value)} placeholder="Descripción del rol..."
-                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
               </div>
             </>
           )}
@@ -690,9 +770,9 @@ function RoleModal({
                 {allPermissions.map(perm => (
                   <label key={perm.id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-700 p-3 hover:border-blue-500/50 hover:bg-slate-700/50 transition-colors">
                     <input type="checkbox" checked={selected.has(perm.id)} onChange={() => toggle(perm.id)}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-700 text-blue-600" />
-                    <div>
-                      <p className="text-sm font-medium text-white">{perm.name}</p>
+                      className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-700 text-blue-600 m:shrink-0" />
+                    <div className="m:min-w-0">
+                      <p className="text-sm font-medium text-white m:break-all">{perm.name}</p>
                       {perm.description && <p className="text-xs text-slate-400 mt-0.5">{perm.description}</p>}
                     </div>
                   </label>
@@ -702,7 +782,7 @@ function RoleModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-700 px-6 py-4 shrink-0">
+        <div className="flex items-center justify-between border-t border-slate-700 px-6 py-4 shrink-0 m:px-4 m:flex-wrap m:gap-2">
           <p className="text-xs text-slate-500">{selected.size} permiso(s)</p>
           <div className="flex gap-3">
             <button onClick={onClose} className="px-4 py-2 text-sm text-slate-400 hover:text-white transition">Cancelar</button>
@@ -765,7 +845,7 @@ function TabRoles({
         </div>
       )}
 
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-4 m:flex-wrap m:gap-2">
         <p className="text-slate-400 text-sm">{!loading && `${roles.length} rol(es)`}</p>
         <button onClick={() => setShowCreate(true)}
           className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition">
@@ -783,18 +863,18 @@ function TabRoles({
           {roles.map(role => {
             const isSystem = role.name === 'admin' || role.name === 'superadmin';
             return (
-              <div key={role.id} className="flex flex-col rounded-xl border border-slate-700/50 bg-slate-800 p-5">
-                <div className="mb-1 flex items-center gap-2">
+              <div key={role.id} className="flex flex-col rounded-xl border border-slate-700/50 bg-slate-800 p-5 m:p-4 m:min-w-0">
+                <div className="mb-1 flex items-center gap-2 m:flex-wrap">
                   <RoleBadge name={role.name} />
-                  <span className="text-base font-semibold capitalize text-white">{role.name}</span>
+                  <span className="text-base font-semibold capitalize text-white m:break-all">{role.name}</span>
                 </div>
-                {role.description && <p className="mb-3 text-sm text-slate-400">{role.description}</p>}
+                {role.description && <p className="mb-3 text-sm text-slate-400 m:break-words">{role.description}</p>}
                 <div className="mb-4 flex flex-wrap gap-1.5">
                   {role.permissions.length === 0
                     ? <span className="text-xs text-slate-500 italic">Sin permisos</span>
                     : role.permissions.map(p => <PermBadge key={p.id} name={p.name} />)}
                 </div>
-                <div className="mt-auto flex gap-2">
+                <div className="mt-auto flex gap-2 m:flex-wrap">
                   {isSystem ? (
                     <span className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/50 px-3 py-1.5 text-xs text-slate-500 italic">
                       🔒 Acceso completo — no editable
@@ -827,8 +907,8 @@ function TabPermisos({ allPermissions, loading, roles, rolesLoading }: { allPerm
   return (
     <div>
       <p className="text-slate-400 text-sm mb-4">{!loading && `${allPermissions.length} permiso(s)`}</p>
-      <div className="overflow-hidden rounded-xl border border-slate-700/50">
-        <table className="w-full text-left">
+      <div className="overflow-hidden rounded-xl border border-slate-700/50 m:overflow-x-auto">
+        <table className="w-full text-left m:min-w-[480px] m:[&_td]:px-2.5 m:[&_th]:px-2.5 m:[&_td]:py-2.5">
           <thead>
             <tr className="border-b border-slate-700 bg-slate-900/50">
               <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Permiso</th>
@@ -995,7 +1075,7 @@ function TabFlags({ token }: { token: string }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
 
         {/* Moneda */}
-        <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+        <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3 m:p-4">
           <div className="flex items-center gap-3">
             <span className="text-2xl">💱</span>
             <div>
@@ -1021,7 +1101,7 @@ function TabFlags({ token }: { token: string }) {
               onChange={e => setCurrencyInput(e.target.value)}
               placeholder="Ej: Bs., $, S/."
               maxLength={6}
-              className="flex-1 bg-slate-700/60 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono"
+              className="flex-1 bg-slate-700/60 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono m:min-w-0 m:text-base"
             />
             <button
               onClick={saveCurrency}
@@ -1034,7 +1114,7 @@ function TabFlags({ token }: { token: string }) {
         </div>
 
         {/* Métodos de pago */}
-        <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+        <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3 m:p-4">
           <div className="flex items-center gap-3">
             <span className="text-2xl">💳</span>
             <div>
@@ -1068,7 +1148,7 @@ function TabFlags({ token }: { token: string }) {
 
       </div>
 
-      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl px-5">
+      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl px-5 m:px-4">
         <FlagToggle
           label="Permitir indicaciones por producto"
           description="Muestra un botón 📝 en cada ítem del carrito para agregar notas como 'sin queso', 'sin cebolla'. Se imprime en el ticket de cocina."
@@ -1136,7 +1216,7 @@ function TabFlags({ token }: { token: string }) {
 
       {/* Selector de posición de la cola de cocina */}
       {!!settings.showKitchenStrip && (
-        <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+        <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3 m:p-4">
           <div className="flex items-center gap-3">
             <span className="text-2xl">🍳</span>
             <div>
@@ -1184,7 +1264,7 @@ function TabFlags({ token }: { token: string }) {
       )}
 
       {/* Selector de layout del POS */}
-      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3 m:p-4">
         <div className="flex items-center gap-3">
           <span className="text-2xl">🗂️</span>
           <div>
@@ -1256,7 +1336,7 @@ function OfflineModeCard() {
   };
 
   return (
-    <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+    <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3 m:p-4">
       <div className="flex items-center gap-3">
         <span className="text-2xl">📡</span>
         <div>
@@ -1318,7 +1398,7 @@ function PrinterCard() {
   const isTauriEnv = printers.length > 0 || !loading;
 
   return (
-    <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3">
+    <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-3 m:p-4">
       <div className="flex items-center gap-3">
         <span className="text-2xl">🖨️</span>
         <div>
@@ -1340,7 +1420,7 @@ function PrinterCard() {
           <select
             value={selected}
             onChange={e => setSelected(e.target.value)}
-            className="flex-1 bg-slate-700/60 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 bg-slate-700/60 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 m:min-w-0 m:text-base"
           >
             {printers.map(p => (
               <option key={p} value={p}>{p}</option>
@@ -1358,7 +1438,7 @@ function PrinterCard() {
 
       {saved && (
         <p className="text-green-400 text-xs">
-          ✓ Activa: <span className="font-medium">{saved}</span>
+          ✓ Activa: <span className="font-medium m:break-all">{saved}</span>
         </p>
       )}
     </div>
@@ -1381,7 +1461,7 @@ function KitchenTimingCard({ warningMins, dangerMins, saving, onSave }: {
   const canSave = !warningErr && !dangerErr && (warning !== warningMins || danger !== dangerMins);
 
   return (
-    <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5">
+    <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 m:p-4">
       <div className="flex items-center gap-3 mb-4">
         <span className="text-2xl">🍳</span>
         <div>
@@ -1390,35 +1470,35 @@ function KitchenTimingCard({ warningMins, dangerMins, saving, onSave }: {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 mb-4">
+      <div className="grid grid-cols-3 gap-3 mb-4 m:gap-2">
         {/* Verde */}
-        <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-3 text-center">
+        <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-3 text-center m:px-1.5">
           <span className="text-green-400 text-lg">🟢</span>
           <p className="text-green-400 text-xs font-semibold mt-1">Tranquilo</p>
           <p className="text-slate-400 text-xs mt-0.5">0 — {warning - 1} min</p>
         </div>
         {/* Amarillo */}
-        <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-center">
+        <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 text-center m:px-1.5">
           <span className="text-amber-400 text-lg">🟡</span>
           <p className="text-amber-400 text-xs font-semibold mt-1">Apurando</p>
           <p className="text-slate-400 text-xs mt-0.5">{warning} — {danger - 1} min</p>
         </div>
         {/* Rojo */}
-        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-center">
+        <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-center m:px-1.5">
           <span className="text-red-400 text-lg">🔴</span>
           <p className="text-red-400 text-xs font-semibold mt-1">Urgente</p>
           <p className="text-slate-400 text-xs mt-0.5">{danger}+ min</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 mb-3">
+      <div className="grid grid-cols-2 gap-3 mb-3 m:grid-cols-1">
         <div>
           <label className="block text-xs font-medium text-amber-400 mb-1.5">🟡 Cambia a amarillo después de</label>
           <div className="flex items-center gap-2">
             <input
               type="number" min={1} max={danger - 1} value={warning}
               onChange={e => setWarning(Math.max(1, parseInt(e.target.value) || 1))}
-              className="w-full bg-slate-700/60 border border-slate-600 focus:border-amber-500/60 rounded-xl px-3 py-2 text-white text-sm focus:outline-none"
+              className="w-full bg-slate-700/60 border border-slate-600 focus:border-amber-500/60 rounded-xl px-3 py-2 text-white text-sm focus:outline-none m:text-base"
             />
             <span className="text-slate-400 text-sm shrink-0">min</span>
           </div>
@@ -1430,7 +1510,7 @@ function KitchenTimingCard({ warningMins, dangerMins, saving, onSave }: {
             <input
               type="number" min={warning + 1} value={danger}
               onChange={e => setDanger(Math.max(warning + 1, parseInt(e.target.value) || warning + 1))}
-              className="w-full bg-slate-700/60 border border-slate-600 focus:border-red-500/60 rounded-xl px-3 py-2 text-white text-sm focus:outline-none"
+              className="w-full bg-slate-700/60 border border-slate-600 focus:border-red-500/60 rounded-xl px-3 py-2 text-white text-sm focus:outline-none m:text-base"
             />
             <span className="text-slate-400 text-sm shrink-0">min</span>
           </div>
@@ -1441,7 +1521,7 @@ function KitchenTimingCard({ warningMins, dangerMins, saving, onSave }: {
       <button
         onClick={() => onSave(warning, danger)}
         disabled={!canSave || saving}
-        className="bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-500 text-white px-5 py-2 rounded-xl text-sm font-medium transition disabled:cursor-not-allowed flex items-center gap-2"
+        className="bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-500 text-white px-5 py-2 rounded-xl text-sm font-medium transition disabled:cursor-not-allowed flex items-center gap-2 m:w-full m:justify-center"
       >
         {saving && <span className="animate-spin w-3 h-3 border-2 border-white border-t-transparent rounded-full inline-block" />}
         Guardar tiempos
@@ -1544,7 +1624,7 @@ function TabWhatsapp({ token }: { token: string }) {
     <div className="max-w-2xl space-y-5">
 
       {/* Credenciales */}
-      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-4">
+      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-4 m:p-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 bg-green-600/20 rounded-xl flex items-center justify-center text-xl">💬</div>
           <div>
@@ -1563,7 +1643,7 @@ function TabWhatsapp({ token }: { token: string }) {
               value={config.accessToken}
               onChange={e => setConfig(c => ({ ...c, accessToken: e.target.value }))}
               placeholder="EAALbVo..."
-              className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500 pr-16"
+              className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-green-500 pr-16 m:text-base"
             />
             <button onClick={() => setShowToken(s => !s)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
               {showToken ? 'Ocultar' : 'Ver'}
@@ -1594,7 +1674,7 @@ function TabWhatsapp({ token }: { token: string }) {
       </div>
 
       {/* Respuestas automáticas */}
-      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-4">
+      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-4 m:p-4">
         <div>
           <h3 className="text-white font-bold text-sm">Respuestas automáticas</h3>
           <p className="text-slate-500 text-xs mt-0.5">Cuando el cliente escribe una palabra clave, el bot responde automáticamente</p>
@@ -1605,14 +1685,14 @@ function TabWhatsapp({ token }: { token: string }) {
         )}
 
         {keywords.map(kw => (
-          <div key={kw.id} className={`flex items-start gap-3 p-3 rounded-xl border transition ${kw.isActive ? 'border-slate-600 bg-slate-700/30' : 'border-slate-700/30 bg-slate-800/30 opacity-50'}`}>
+          <div key={kw.id} className={`flex items-start gap-3 p-3 rounded-xl border transition m:flex-col m:items-stretch m:gap-2 ${kw.isActive ? 'border-slate-600 bg-slate-700/30' : 'border-slate-700/30 bg-slate-800/30 opacity-50'}`}>
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-white text-sm font-medium bg-slate-700 px-2 py-0.5 rounded-lg">"{kw.keyword}"</span>
+                <span className="text-white text-sm font-medium bg-slate-700 px-2 py-0.5 rounded-lg m:break-all">"{kw.keyword}"</span>
                 <WaTypeBadge type={kw.responseType} />
               </div>
               {kw.responseType === 'text' && kw.response && (
-                <p className="text-slate-400 text-xs line-clamp-2 pl-1">{kw.response}</p>
+                <p className="text-slate-400 text-xs line-clamp-2 pl-1 m:break-words">{kw.response}</p>
               )}
               {kw.responseType === 'menu' && (
                 <p className="text-slate-500 text-xs pl-1 italic">Enviará el menú actual del negocio con precios</p>
@@ -1621,7 +1701,7 @@ function TabWhatsapp({ token }: { token: string }) {
                 <p className="text-slate-500 text-xs pl-1 italic">El cliente escribe el número de pedido y recibe el estado</p>
               )}
             </div>
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-1 shrink-0 m:self-end">
               <button onClick={() => toggleKeyword(kw)}
                 className={`text-xs px-2 py-1 rounded-lg transition ${kw.isActive ? 'bg-green-600/20 text-green-400 hover:bg-green-600/30' : 'bg-slate-600/20 text-slate-400 hover:bg-slate-600/30'}`}>
                 {kw.isActive ? 'Activa' : 'Inactiva'}
@@ -1635,20 +1715,20 @@ function TabWhatsapp({ token }: { token: string }) {
         ))}
 
         {/* Nueva respuesta */}
-        <div className="border border-dashed border-slate-600 rounded-xl p-4 space-y-3">
+        <div className="border border-dashed border-slate-600 rounded-xl p-4 space-y-3 m:p-3">
           <p className="text-slate-300 text-xs font-semibold">+ Nueva respuesta automática</p>
 
           <div className="grid grid-cols-1 gap-2">
             <input value={newKw.keyword} onChange={e => setNewKw(p => ({ ...p, keyword: e.target.value }))}
               placeholder='Palabra clave (ej: menu, horario, pedido...)'
-              className="bg-slate-700/60 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-green-500" />
+              className="bg-slate-700/60 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-green-500 m:w-full m:min-w-0 m:text-base" />
           </div>
 
           {/* Selector de tipo */}
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2 m:gap-1.5">
             {RESPONSE_TYPES.map(rt => (
               <button key={rt.value} onClick={() => setNewKw(p => ({ ...p, responseType: rt.value }))}
-                className={`flex flex-col items-center gap-1 p-2 rounded-xl border text-center transition ${newKw.responseType === rt.value ? 'border-green-500 bg-green-600/10 text-white' : 'border-slate-600 bg-slate-700/30 text-slate-400 hover:border-slate-500'}`}>
+                className={`flex flex-col items-center gap-1 p-2 rounded-xl border text-center transition m:px-1 ${newKw.responseType === rt.value ? 'border-green-500 bg-green-600/10 text-white' : 'border-slate-600 bg-slate-700/30 text-slate-400 hover:border-slate-500'}`}>
                 <span className="text-lg">{rt.icon}</span>
                 <span className="text-xs font-medium leading-tight">{rt.label}</span>
               </button>
@@ -1662,7 +1742,7 @@ function TabWhatsapp({ token }: { token: string }) {
           {newKw.responseType === 'text' && (
             <textarea value={newKw.response} onChange={e => setNewKw(p => ({ ...p, response: e.target.value }))}
               rows={3} placeholder='Escribe la respuesta que verá el cliente...'
-              className="w-full bg-slate-700/60 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-green-500 resize-none" />
+              className="w-full bg-slate-700/60 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-green-500 resize-none m:text-base" />
           )}
 
           <button onClick={addKeyword} disabled={addingKw || !canAddKw}
@@ -1726,17 +1806,17 @@ export default function SettingsPage() {
   if (!token) return <div className="flex h-full items-center justify-center"><p className="text-slate-400">No autenticado</p></div>;
 
   return (
-    <div className="flex flex-1 flex-col overflow-hidden bg-slate-900">
-      <div className="border-b border-slate-700/50 px-6 py-5">
+    <div className="flex flex-1 flex-col overflow-hidden bg-slate-900 m:min-w-0">
+      <div className="border-b border-slate-700/50 px-6 py-5 m:hidden">
         <h1 className="text-xl font-bold text-white">Configuración</h1>
         <p className="mt-0.5 text-sm text-slate-400">Administra tu empresa, sucursales y usuarios</p>
       </div>
 
-      <div className="border-b border-slate-700/50 px-6">
-        <nav className="flex gap-1 py-3 overflow-x-auto">
+      <div className="border-b border-slate-700/50 px-6 m:px-3">
+        <nav className="flex gap-1 py-3 overflow-x-auto m:py-2 m:[&::-webkit-scrollbar]:hidden m:[scrollbar-width:none]">
           {TABS.map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors whitespace-nowrap ${
+              className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors whitespace-nowrap m:shrink-0 m:px-3 ${
                 activeTab === tab.id ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-700/50'}`}>
               <span>{tab.icon}</span> {tab.label}
             </button>
@@ -1744,7 +1824,7 @@ export default function SettingsPage() {
         </nav>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 py-5">
+      <div className="flex-1 overflow-y-auto px-6 py-5 m:px-3 m:py-4">
         {activeTab === 'empresa'    && <TabEmpresa token={token} />}
         {activeTab === 'sucursales' && <TabSucursales token={token} />}
         {activeTab === 'usuarios'   && <TabUsuarios token={token} roles={roles} rolesLoading={rolesLoading} />}

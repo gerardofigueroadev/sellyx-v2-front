@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 import API_URL from '../config';
 const API = `${API_URL}/api`;
@@ -128,7 +129,7 @@ function OrderDetailModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-md bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-700 shrink-0">
+        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-700 shrink-0 m:px-4">
           <div>
             <p className="text-slate-400 text-xs mb-0.5">{CHANNEL_LABEL[order.channel]}</p>
             <div className="flex items-baseline gap-2">
@@ -148,7 +149,7 @@ function OrderDetailModal({
         </div>
 
         {/* Items */}
-        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-2">
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-2 m:px-4">
           {!order.items ? (
             <p className="text-slate-500 text-sm text-center py-4">Cargando detalle…</p>
           ) : order.items.map(item => (
@@ -164,7 +165,7 @@ function OrderDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-slate-700 space-y-3 shrink-0">
+        <div className="px-6 py-4 border-t border-slate-700 space-y-3 shrink-0 m:px-4">
           <div className="flex items-center justify-between text-sm">
             <span className="text-slate-400">Tipo</span>
             <span className="text-slate-300">{ORDER_TYPE_LABEL[order.orderType] ?? '—'}</span>
@@ -239,7 +240,7 @@ function OrderDetailModal({
                     onChange={e => { setVoidReason(e.target.value); setVoidError(''); }}
                     placeholder="Ej: Error en el cobro, cliente solicitó devolución..."
                     rows={2}
-                    className="w-full bg-slate-700/60 border border-slate-600 focus:border-orange-500/60 rounded-xl px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none resize-none"
+                    className="w-full bg-slate-700/60 border border-slate-600 focus:border-orange-500/60 rounded-xl px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none resize-none m:text-base"
                   />
                   {voidError && <p className="text-red-400 text-xs">{voidError}</p>}
                   <div className="flex gap-2">
@@ -310,10 +311,10 @@ function periodToRange(period: Period): { from: string; to: string } {
 
 function PeriodFilter({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
   return (
-    <div className="flex gap-1 bg-slate-800 border border-slate-700/50 rounded-xl p-1">
+    <div className="flex gap-1 bg-slate-800 border border-slate-700/50 rounded-xl p-1 m:w-full">
       {PERIOD_LABELS.map(({ key, label }) => (
         <button key={key} onClick={() => onChange(key)}
-          className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
+          className={`px-3 py-1 rounded-lg text-xs font-semibold transition m:flex-1 m:py-1.5 ${
             value === key ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
           }`}>
           {label}
@@ -335,6 +336,7 @@ const STATUS_FILTERS: { key: 'all' | OrderStatus; label: string }[] = [
 export default function OrdersPage() {
   const { token, hasPermission, activeBranchId, currency } = useAuth();
   const isAdmin = hasPermission('orders:view_all');
+  const isMobile = useIsMobile();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<'all' | OrderStatus>('all');
@@ -434,19 +436,19 @@ export default function OrdersPage() {
       )}
 
       {/* Header */}
-      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5 flex items-center justify-between gap-4">
+      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5 flex items-center justify-between gap-4 m:flex-col m:items-stretch m:px-3 m:py-3 m:gap-2">
         <div>
-          <h1 className="text-xl font-bold text-white">Pedidos</h1>
-          <p className="text-slate-400 text-sm mt-0.5">
+          <h1 className="text-xl font-bold text-white m:hidden">Pedidos</h1>
+          <p className="text-slate-400 text-sm mt-0.5 m:mt-0 m:text-xs">
             {loading ? 'Cargando...' : `${total} pedido(s) · ${currency} ${completedTotal.toFixed(2)} completados (pág.)`}
           </p>
         </div>
-        <div className="flex items-center gap-3 flex-wrap justify-end">
+        <div className="flex items-center gap-3 flex-wrap justify-end m:justify-start m:gap-2">
           <PeriodFilter value={period} onChange={setPeriod} />
           <input
             value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Buscar por número..."
-            className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 w-48"
+            className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 w-48 m:w-auto m:flex-1 m:min-w-0 m:text-base m:py-1.5"
           />
           <button onClick={load}
             className="text-sm text-slate-400 hover:text-white hover:bg-slate-700 px-3 py-2 rounded-xl transition">
@@ -456,10 +458,10 @@ export default function OrdersPage() {
       </div>
 
       {/* Filtros estado */}
-      <div className="shrink-0 border-b border-slate-700/50 px-6 py-3 flex gap-2">
+      <div className="shrink-0 border-b border-slate-700/50 px-6 py-3 flex gap-2 m:px-3 m:py-2 m:overflow-x-auto m:[&::-webkit-scrollbar]:hidden m:[scrollbar-width:none]">
         {STATUS_FILTERS.map(f => (
           <button key={f.key} onClick={() => setFilter(f.key)}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition ${
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition m:shrink-0 m:whitespace-nowrap m:px-3 ${
               filter === f.key
                 ? 'bg-blue-600 text-white'
                 : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
@@ -477,7 +479,7 @@ export default function OrdersPage() {
       {/* Table */}
       <div className="flex-1 overflow-y-auto">
         {/* Table header */}
-        <div className={`sticky top-0 bg-slate-900/95 backdrop-blur-sm border-b border-slate-700/50 px-5 py-3 grid gap-4 text-xs font-semibold uppercase tracking-wider text-slate-500 ${
+        <div className={`sticky top-0 bg-slate-900/95 backdrop-blur-sm border-b border-slate-700/50 px-5 py-3 grid gap-4 text-xs font-semibold uppercase tracking-wider text-slate-500 m:hidden ${
           isAdmin ? 'grid-cols-[1fr_auto_auto_auto_auto_auto_auto_auto_auto]' : 'grid-cols-[1fr_auto_auto_auto_auto_auto_auto_auto]'
         }`}>
           <span>Orden</span>
@@ -501,6 +503,39 @@ export default function OrdersPage() {
               {filter !== 'all' ? 'Prueba con otro filtro' : 'Los pedidos aparecerán aquí al cobrar'}
             </p>
           </div>
+        ) : isMobile ? (
+          // Celular (web): una tarjeta por pedido en vez de la grilla de 9 columnas.
+          filtered.map(order => (
+            <div
+              key={order.id}
+              onClick={() => openOrder(order)}
+              className={`px-3 py-3 border-b border-slate-700/30 active:bg-slate-800/60 cursor-pointer space-y-1.5 ${
+                order.channel === 'chatbot' ? 'border-l-4 border-l-[#25D366] bg-[#25D366]/5' : ''
+              }`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-baseline gap-2 min-w-0">
+                  <span className="text-white font-black text-base shrink-0">#{order.ticketNumber}</span>
+                  <span className="text-slate-400 text-xs truncate">{order.orderNumber}</span>
+                </div>
+                <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border ${STATUS_STYLE[order.status]}`}>
+                  {STATUS_LABEL[order.status]}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-slate-400 text-xs truncate">
+                  {formatTime(order.createdAt)} · {CHANNEL_LABEL[order.channel]} · {ORDER_TYPE_LABEL[order.orderType] ?? '—'}
+                </span>
+                <span className="text-white font-bold text-sm whitespace-nowrap">{currency} {Number(order.total).toFixed(2)}</span>
+              </div>
+              <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+                <span className="truncate">
+                  {[order.user?.name, isAdmin ? order.branch?.name : null].filter(Boolean).join(' · ') || '—'}
+                </span>
+                <span className="shrink-0">{PAYMENT_LABEL[order.paymentMethod]}</span>
+              </div>
+            </div>
+          ))
         ) : (
           filtered.map(order => (
             <div
@@ -586,7 +621,7 @@ export default function OrdersPage() {
 
       {/* Paginacion */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between px-5 py-3 border-t border-slate-700/30">
+        <div className="flex items-center justify-between px-5 py-3 border-t border-slate-700/30 m:px-3 m:gap-2">
           <span className="text-slate-500 text-xs">
             {total} pedido{total !== 1 ? 's' : ''} · página {page} de {totalPages}
           </span>

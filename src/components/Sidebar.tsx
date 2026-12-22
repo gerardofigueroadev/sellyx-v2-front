@@ -2,13 +2,17 @@ import { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useSync } from '../hooks/useSync';
 import type { Branch } from '../context/AuthContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 interface SidebarProps {
   activePage: string;
   onNavigate: (page: string) => void;
+  /** Solo web en celular: el menú es un panel que se abre con ☰. */
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
-const allMenuItems: { id: string; icon: string; label: string; permission: string; offlineSupported?: boolean }[] = [
+export const allMenuItems: { id: string; icon: string; label: string; permission: string; offlineSupported?: boolean }[] = [
   { id: 'home',          icon: '🏠', label: 'Inicio',        permission: 'sales:view',      offlineSupported: true  },
   { id: 'orders',        icon: '📋', label: 'Pedidos',        permission: 'sales:view',      offlineSupported: false },
   { id: 'qrpayment',     icon: '📲', label: 'Cobros con QR',  permission: 'org:manage',      offlineSupported: false },
@@ -98,16 +102,20 @@ function UserPopover({ onClose }: { onClose: () => void }) {
 }
 
 // ─── Sidebar ──────────────────────────────────────────────────────────────────
-export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
+export default function Sidebar({ activePage, onNavigate, mobileOpen = false, onMobileClose }: SidebarProps) {
   const { user, hasPermission, branches, activeBranchId, setActiveBranchId } = useAuth();
+  const isMobile = useIsMobile();
   const { isOnline } = useSync();
   const forceOffline = typeof window !== 'undefined' && localStorage.getItem('pos_force_offline') === 'true';
   const isEffectivelyOffline = !isOnline || forceOffline;
-  const [collapsed, setCollapsed] = useState(() => {
+  const [collapsedPref, setCollapsed] = useState(() => {
     const stored = localStorage.getItem('sidebar_collapsed');
     if (stored !== null) return stored === 'true';
     return true;
   });
+  // En celular el panel siempre va expandido (con textos); la preferencia
+  // de colapsado de escritorio no se toca.
+  const collapsed = isMobile ? false : collapsedPref;
   const [popoverOpen, setPopoverOpen] = useState(false);
 
   const toggle = () => {
@@ -134,8 +142,16 @@ export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
     : sub.daysRemaining <= 7 ? 'bg-amber-400 animate-pulse'
     : 'bg-green-400 animate-pulse';
 
-  return (
-    <aside className={`${collapsed ? 'w-14' : 'w-52 xl:w-60'} bg-slate-900 border-r border-slate-700/50 flex flex-col transition-all duration-300 shrink-0`}>
+  // Celular (solo web): panel lateral superpuesto; cerrado no se renderiza.
+  if (isMobile && !mobileOpen) return null;
+
+  const navigate = (page: string) => {
+    onNavigate(page);
+    if (isMobile) onMobileClose?.();
+  };
+
+  const aside = (
+    <aside className={`${collapsed ? 'w-14' : 'w-52 xl:w-60'} bg-slate-900 border-r border-slate-700/50 flex flex-col transition-all duration-300 shrink-0 m:w-72 m:max-w-[85vw] m:h-full m:shadow-2xl`}>
 
       {/* Header */}
       <div className={`flex items-center p-3 border-b border-slate-700/50 ${collapsed ? 'justify-center' : 'justify-between'}`}>
@@ -148,10 +164,11 @@ export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
           </div>
         )}
         <button
-          onClick={toggle}
+          onClick={isMobile ? onMobileClose : toggle}
           className="text-slate-400 hover:text-white p-1.5 rounded-lg hover:bg-slate-700 transition"
+          aria-label={isMobile ? 'Cerrar menú' : undefined}
         >
-          {collapsed ? '→' : '←'}
+          {isMobile ? '✕' : collapsed ? '→' : '←'}
         </button>
       </div>
 
@@ -193,7 +210,7 @@ export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
           return (
             <button
               key={item.id}
-              onClick={() => !isDisabled && onNavigate(item.id)}
+              onClick={() => !isDisabled && navigate(item.id)}
               disabled={isDisabled}
               className={`w-full flex items-center py-2.5 rounded-xl transition-all duration-150 text-left group
                 ${collapsed ? 'justify-center px-0' : 'gap-3 px-3'}
@@ -248,5 +265,14 @@ export default function Sidebar({ activePage, onNavigate }: SidebarProps) {
         </p>
       </div>
     </aside>
+  );
+
+  if (!isMobile) return aside;
+
+  return (
+    <div className="fixed inset-0 z-40 flex">
+      {aside}
+      <button className="flex-1 bg-black/60" onClick={onMobileClose} aria-label="Cerrar menú" />
+    </div>
   );
 }

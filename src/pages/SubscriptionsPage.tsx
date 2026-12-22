@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 import API_URL from '../config';
 const API = `${API_URL}/api`;
@@ -79,12 +80,12 @@ function RenewModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto m:p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-white font-bold text-lg">Renovar suscripción</h2>
           <button onClick={onClose} className="text-slate-500 hover:text-white text-xl">✕</button>
         </div>
-        <p className="text-slate-400 text-sm">{sub.organization.name} · {sub.plan.name}</p>
+        <p className="text-slate-400 text-sm m:[overflow-wrap:anywhere]">{sub.organization.name} · {sub.plan.name}</p>
 
         <div>
           <label className="text-slate-400 text-xs mb-1 block">Días a agregar</label>
@@ -145,7 +146,7 @@ function CreateModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-sm bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto m:p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-white font-bold text-lg">Nueva suscripción</h2>
           <button onClick={onClose} className="text-slate-500 hover:text-white text-xl">✕</button>
@@ -196,13 +197,13 @@ function CreateModal({
 // ─── Plan Card ────────────────────────────────────────────────────────────────
 function PlanCard({ plan }: { plan: Plan }) {
   return (
-    <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-4 space-y-2">
-      <div className="flex items-center justify-between">
-        <p className="text-white font-bold">{plan.name}</p>
-        <p className="text-blue-400 font-bold text-sm">Bs. {Number(plan.price).toFixed(2)}<span className="text-slate-500 font-normal text-xs">/{plan.durationDays}d</span></p>
+    <div className="bg-slate-800 border border-slate-700/50 rounded-xl p-4 space-y-2 m:p-3">
+      <div className="flex items-center justify-between m:gap-2">
+        <p className="text-white font-bold m:min-w-0 m:[overflow-wrap:anywhere]">{plan.name}</p>
+        <p className="text-blue-400 font-bold text-sm m:shrink-0">Bs. {Number(plan.price).toFixed(2)}<span className="text-slate-500 font-normal text-xs">/{plan.durationDays}d</span></p>
       </div>
       <p className="text-slate-400 text-xs">{plan.description}</p>
-      <div className="flex gap-3 text-xs text-slate-500 pt-1">
+      <div className="flex gap-3 text-xs text-slate-500 pt-1 m:flex-wrap m:gap-x-3 m:gap-y-1">
         <span>Sucursales: <strong className="text-slate-300">{limitLabel(plan.maxBranches)}</strong></span>
         <span>Usuarios: <strong className="text-slate-300">{limitLabel(plan.maxUsers)}</strong></span>
         <span>Productos: <strong className="text-slate-300">{limitLabel(plan.maxProducts)}</strong></span>
@@ -215,6 +216,45 @@ function PlanCard({ plan }: { plan: Plan }) {
 function SubRow({ sub, onRenew, onCancel }: { sub: Subscription; onRenew: () => void; onCancel: () => void }) {
   const days = daysRemaining(sub.endDate);
   const isActive = sub.status === 'active' || sub.status === 'trial';
+  const isMobile = useIsMobile();
+
+  // Celular (solo web): tarjeta apilada en vez de la fila de 6 columnas.
+  if (isMobile) {
+    return (
+      <div className="px-3 py-3 border-b border-slate-700/30 space-y-2">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-white font-semibold text-sm [overflow-wrap:anywhere]">{sub.organization.name}</p>
+            <p className="text-slate-500 text-xs">ID #{sub.organization.id}</p>
+          </div>
+          <span className={`shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full border ${STATUS_STYLE[sub.status]}`}>
+            {STATUS_LABEL[sub.status]}
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500">
+          <span><strong className="text-slate-300">{sub.plan.name}</strong> · Bs. {Number(sub.plan.price).toFixed(2)}</span>
+          <span>{fmt(sub.startDate)} → {fmt(sub.endDate)}</span>
+          {isActive && (
+            <span className={`font-bold ${days <= 3 ? 'text-red-400' : days <= 7 ? 'text-amber-400' : 'text-green-400'}`}>
+              {days}d restantes
+            </span>
+          )}
+        </div>
+        <div className="flex gap-2">
+          <button onClick={onRenew}
+            className="flex-1 text-xs px-3 py-2 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 border border-blue-500/20 rounded-lg transition font-medium">
+            Renovar
+          </button>
+          {sub.status !== 'cancelled' && (
+            <button onClick={onCancel}
+              className="flex-1 text-xs px-3 py-2 bg-slate-700 hover:bg-red-600/20 text-slate-400 hover:text-red-400 border border-slate-600 hover:border-red-500/30 rounded-lg transition">
+              Cancelar
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="px-5 py-4 border-b border-slate-700/30 grid grid-cols-[1fr_auto_auto_auto_auto_auto] gap-4 items-center hover:bg-slate-800/40 transition-colors">
@@ -315,20 +355,20 @@ export default function SubscriptionsPage() {
       )}
 
       {/* Header */}
-      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5 flex items-center justify-between">
+      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5 flex items-center justify-between m:flex-wrap m:gap-2 m:px-3 m:py-3">
         <div>
-          <h1 className="text-xl font-bold text-white">Suscripciones</h1>
+          <h1 className="text-xl font-bold text-white m:text-lg">Suscripciones</h1>
           <p className="text-slate-400 text-sm mt-0.5">
             {loading ? 'Cargando...' : `${stats.active} activas · ${stats.trial} en trial · ${stats.expired} expiradas`}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 m:w-full">
           <button onClick={load}
             className="text-sm text-slate-400 hover:text-white hover:bg-slate-700 px-3 py-2 rounded-xl transition">
             ↻
           </button>
           <button onClick={() => setShowCreate(true)}
-            className="text-sm bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl font-medium transition">
+            className="text-sm bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl font-medium transition m:flex-1">
             + Nueva suscripción
           </button>
         </div>
@@ -336,16 +376,16 @@ export default function SubscriptionsPage() {
 
       <div className="flex-1 overflow-y-auto">
         {/* Plans summary */}
-        <div className="px-6 py-4 border-b border-slate-700/30">
+        <div className="px-6 py-4 border-b border-slate-700/30 m:px-3">
           <p className="text-slate-500 text-xs font-semibold uppercase tracking-wider mb-3">Planes disponibles</p>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 m:grid-cols-1">
             {plans.map(plan => <PlanCard key={plan.id} plan={plan} />)}
           </div>
         </div>
 
         {/* Subscriptions table */}
         <div className="sticky top-0 bg-slate-900/95 backdrop-blur-sm border-b border-slate-700/50 px-5 py-3
-          grid grid-cols-[1fr_auto_auto_auto_auto_auto] gap-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          grid grid-cols-[1fr_auto_auto_auto_auto_auto] gap-4 text-xs font-semibold uppercase tracking-wider text-slate-500 m:hidden">
           <span>Organización</span>
           <span className="w-24">Plan</span>
           <span className="w-32 text-center">Período</span>

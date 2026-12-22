@@ -209,19 +209,19 @@ function OrgModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-md bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl max-h-[90vh] flex flex-col">
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-700 shrink-0">
-          <div>
-            <h2 className="text-white font-bold text-lg">{org.name}</h2>
+        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-700 shrink-0 m:px-4">
+          <div className="m:min-w-0">
+            <h2 className="text-white font-bold text-lg m:[overflow-wrap:anywhere]">{org.name}</h2>
             <p className="text-slate-500 text-xs mt-0.5">
               ID #{org.id} · Creada {fmt(org.createdAt)}
               {org.code && <span className="ml-1 font-mono text-blue-400"> · código: {org.code}</span>}
             </p>
           </div>
-          <button onClick={onClose} className="text-slate-500 hover:text-white text-xl ml-4">✕</button>
+          <button onClick={onClose} className="text-slate-500 hover:text-white text-xl ml-4 m:ml-2 m:shrink-0">✕</button>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-b border-slate-700 shrink-0 px-6">
+        <div className="flex border-b border-slate-700 shrink-0 px-6 m:px-4">
           {(['subscription', 'users'] as const).map(t => (
             <button key={t} onClick={() => setTab(t)}
               className={`py-2.5 px-1 mr-5 text-sm font-medium border-b-2 transition -mb-px ${
@@ -232,18 +232,18 @@ function OrgModal({
           ))}
         </div>
 
-        <div className="overflow-y-auto flex-1 px-6 py-5 space-y-5">
+        <div className="overflow-y-auto flex-1 px-6 py-5 space-y-5 m:px-4 m:py-4">
           {/* ══ SUBSCRIPTION TAB ══ */}
           {tab === 'subscription' && (<>
             {/* Org info */}
-            <div className="grid grid-cols-2 gap-2 text-sm">
+            <div className="grid grid-cols-2 gap-2 text-sm m:grid-cols-1">
               {[
                 { label: 'Email',     value: org.email },
                 { label: 'Teléfono', value: org.phone },
                 { label: 'NIT/CI',   value: org.taxId },
                 { label: 'Dirección', value: org.address },
               ].map(({ label, value }) => value ? (
-                <div key={label} className="bg-slate-700/40 rounded-xl px-3 py-2">
+                <div key={label} className="bg-slate-700/40 rounded-xl px-3 py-2 m:min-w-0">
                   <p className="text-slate-500 text-xs mb-0.5">{label}</p>
                   <p className="text-slate-300 text-sm truncate">{value}</p>
                 </div>
@@ -260,13 +260,13 @@ function OrgModal({
               </div>
               {sub ? (
                 <div className="space-y-1 text-sm">
-                  <div className="flex justify-between">
-                    <span className="opacity-70">Plan</span>
-                    <span className="font-semibold">{sub.plan.name} · Bs. {Number(sub.plan.price).toFixed(2)}</span>
+                  <div className="flex justify-between m:gap-2">
+                    <span className="opacity-70 m:shrink-0">Plan</span>
+                    <span className="font-semibold m:text-right">{sub.plan.name} · Bs. {Number(sub.plan.price).toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="opacity-70">Período</span>
-                    <span>{fmt(sub.startDate)} → {fmt(sub.endDate)}</span>
+                  <div className="flex justify-between m:gap-2">
+                    <span className="opacity-70 m:shrink-0">Período</span>
+                    <span className="m:text-right">{fmt(sub.startDate)} → {fmt(sub.endDate)}</span>
                   </div>
                   {isActive && (
                     <div className="flex justify-between font-semibold">
@@ -287,19 +287,19 @@ function OrgModal({
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Plan</label>
                   <select value={planId} onChange={e => setPlanId(+e.target.value)}
-                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base">
                     {plans.map(p => <option key={p.id} value={p.id}>{p.name} — {p.durationDays}d · Bs. {p.price}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Fecha de inicio</label>
                   <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)}
-                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Notas (opcional)</label>
                   <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Ej: Primer mes de prueba"
-                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
                 </div>
                 {err && <p className="text-red-400 text-sm">⚠️ {err}</p>}
                 <button onClick={doCreate} disabled={saving}
@@ -316,13 +316,13 @@ function OrgModal({
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Días a agregar</label>
                   <input type="number" min={1} value={renewDays} onChange={e => setRenewDays(+e.target.value)}
-                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
                   <p className="text-slate-500 text-xs mt-1">Plan actual: {sub.plan.durationDays} días</p>
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Notas (opcional)</label>
                   <input value={notes} onChange={e => setNotes(e.target.value)} placeholder="Ej: Renovación mensual"
-                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    className="w-full bg-slate-700 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
                 </div>
                 {err && <p className="text-red-400 text-sm">⚠️ {err}</p>}
                 <button onClick={doRenew} disabled={saving}
@@ -365,38 +365,38 @@ function OrgModal({
             {/* New user form */}
             {showNewUser && (
               <div className="bg-slate-700/40 rounded-xl p-4 space-y-3">
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3 m:grid-cols-1">
                   <div>
                     <label className="text-slate-400 text-xs mb-1 block">Nombre *</label>
                     <input value={newUser.name} onChange={e => setNewUser(u => ({ ...u, name: e.target.value }))}
                       placeholder="Juan Pérez"
-                      className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                      className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
                   </div>
                   <div>
                     <label className="text-slate-400 text-xs mb-1 block">Usuario *</label>
                     <input value={newUser.username} onChange={e => setNewUser(u => ({ ...u, username: e.target.value }))}
                       placeholder="juanperez"
-                      className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                      className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
                   </div>
                 </div>
                 <div>
                   <label className="text-slate-400 text-xs mb-1 block">Contraseña *</label>
                   <input type="password" value={newUser.password} onChange={e => setNewUser(u => ({ ...u, password: e.target.value }))}
                     placeholder="Mínimo 6 caracteres"
-                    className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-3 m:grid-cols-1">
                   <div>
                     <label className="text-slate-400 text-xs mb-1 block">Rol *</label>
                     <select value={newUser.roleId} onChange={e => setNewUser(u => ({ ...u, roleId: +e.target.value }))}
-                      className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                      className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base">
                       {roles.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
                     </select>
                   </div>
                   <div>
                     <label className="text-slate-400 text-xs mb-1 block">Sucursal</label>
                     <select value={newUser.branchId} onChange={e => setNewUser(u => ({ ...u, branchId: +e.target.value }))}
-                      className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                      className="w-full bg-slate-700 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base">
                       <option value={0}>Sin sucursal</option>
                       {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                     </select>
@@ -423,14 +423,14 @@ function OrgModal({
             ) : (
               <div className="space-y-2">
                 {users.map(u => (
-                  <div key={u.id} className="flex items-center justify-between bg-slate-700/40 rounded-xl px-4 py-3">
+                  <div key={u.id} className="flex items-center justify-between bg-slate-700/40 rounded-xl px-4 py-3 m:px-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-8 h-8 rounded-full bg-blue-600/30 flex items-center justify-center text-blue-300 text-sm font-bold shrink-0">
                         {u.name[0]?.toUpperCase()}
                       </div>
                       <div className="min-w-0">
                         <p className="text-white text-sm font-medium truncate">{u.name}</p>
-                        <p className="text-slate-500 text-xs">
+                        <p className="text-slate-500 text-xs m:[overflow-wrap:anywhere]">
                           @{u.username} · <span className="capitalize">{u.role?.name ?? '—'}</span>
                           {u.branch && <span> · {u.branch.name}</span>}
                         </p>
@@ -445,7 +445,7 @@ function OrgModal({
           </>)}
         </div>
 
-        <div className="px-6 py-4 border-t border-slate-700 shrink-0">
+        <div className="px-6 py-4 border-t border-slate-700 shrink-0 m:px-4">
           <button onClick={onClose}
             className="w-full bg-slate-700 hover:bg-slate-600 text-slate-300 py-2.5 rounded-xl text-sm transition">
             Cerrar
@@ -566,19 +566,19 @@ function CreateOrgModal({ token, onClose, onCreated }: {
     }
   };
 
-  const inputCls = "w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500";
+  const inputCls = "w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-md bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 m:px-4">
           <div className="flex items-center gap-2">
             <span className="text-xl">🏢</span>
             <h2 className="text-white font-bold">Nueva organización</h2>
           </div>
           <button onClick={onClose} className="text-slate-500 hover:text-white text-xl">✕</button>
         </div>
-        <div className="p-6 space-y-4 overflow-y-auto flex-1">
+        <div className="p-6 space-y-4 overflow-y-auto flex-1 m:p-4">
           <div>
             <label className="block text-slate-400 text-xs mb-1.5">Nombre del negocio *</label>
             <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
@@ -620,7 +620,7 @@ function CreateOrgModal({ token, onClose, onCreated }: {
               placeholder="Calle, ciudad..." className={inputCls} />
           </div>
         </div>
-        <div className="flex gap-3 px-6 py-4 border-t border-slate-700">
+        <div className="flex gap-3 px-6 py-4 border-t border-slate-700 m:px-4">
           <button onClick={onClose} className="flex-1 bg-slate-700 hover:bg-slate-600 text-white py-2.5 rounded-xl text-sm font-medium transition">Cancelar</button>
           <button onClick={handleSave} disabled={saving}
             className="flex-1 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white py-2.5 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
@@ -708,35 +708,35 @@ export default function OrganizationsAdminPage() {
       )}
 
       {/* Header */}
-      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5 flex items-center justify-between gap-4">
+      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5 flex items-center justify-between gap-4 m:flex-wrap m:gap-2 m:px-3 m:py-3">
         <div>
-          <h1 className="text-xl font-bold text-white">Organizaciones</h1>
+          <h1 className="text-xl font-bold text-white m:text-lg">Organizaciones</h1>
           <p className="text-slate-400 text-sm mt-0.5">
             {loading ? 'Cargando...' : `${counts.all} empresa${counts.all !== 1 ? 's' : ''} registrada${counts.all !== 1 ? 's' : ''}`}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 m:w-full m:flex-wrap m:gap-2">
           <input
             value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Buscar empresa..."
-            className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 w-48"
+            className="bg-slate-800 border border-slate-700 rounded-xl px-4 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 w-48 m:w-auto m:flex-1 m:min-w-0 m:text-base"
           />
           <button onClick={load}
             className="text-sm text-slate-400 hover:text-white hover:bg-slate-700 px-3 py-2 rounded-xl transition">
             ↻
           </button>
           <button onClick={() => setShowCreate(true)}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition">
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition m:w-full m:justify-center">
             <span className="text-lg leading-none">+</span> Nueva organización
           </button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="shrink-0 border-b border-slate-700/50 px-6 py-3 flex gap-2">
+      <div className="shrink-0 border-b border-slate-700/50 px-6 py-3 flex gap-2 m:px-3 m:overflow-x-auto m:[&::-webkit-scrollbar]:hidden m:[scrollbar-width:none]">
         {FILTERS.map(f => (
           <button key={f.key} onClick={() => setFilter(f.key)}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition ${
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition m:shrink-0 m:px-3 m:whitespace-nowrap ${
               filter === f.key ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
             }`}>
             {f.label}
@@ -748,9 +748,9 @@ export default function OrganizationsAdminPage() {
       </div>
 
       {/* Grid */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-6 m:p-3">
         {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 m:gap-3">
             {[1,2,3].map(i => <div key={i} className="h-40 rounded-xl bg-slate-800 border border-slate-700/50 animate-pulse" />)}
           </div>
         ) : filtered.length === 0 ? (
@@ -762,7 +762,7 @@ export default function OrganizationsAdminPage() {
             </p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 m:gap-3">
             {filtered.map(org => (
               <OrgCard key={org.id} org={org} onClick={() => setSelected(org)} />
             ))}

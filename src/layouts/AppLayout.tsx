@@ -1,5 +1,5 @@
 import { useState, ReactElement } from 'react';
-import Sidebar from '../components/Sidebar';
+import Sidebar, { allMenuItems } from '../components/Sidebar';
 import HomePage from '../pages/HomePage';
 import SettingsPage from '../pages/SettingsPage';
 import OrdersPage from '../pages/OrdersPage';
@@ -13,6 +13,7 @@ import QrPaymentPage from '../pages/QrPaymentPage';
 import CustomersPage from '../pages/CustomersPage';
 import ApplicationsPage from '../pages/ApplicationsPage';
 import { useAuth } from '../context/AuthContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 const pages: Record<string, ReactElement> = {
   home:          <HomePage />,
@@ -81,17 +82,53 @@ function ExpiredScreen() {
   );
 }
 
+const SUPERADMIN_LABELS: Record<string, string> = { organizations: 'Organizaciones', subscriptions: 'Suscripciones' };
+
+/** Barra superior en celular (solo web): ☰ + página actual + sucursal. */
+function MobileTopBar({ activePage, onMenu }: { activePage: string; onMenu: () => void }) {
+  const { user, branches, activeBranchId } = useAuth();
+  const item = allMenuItems.find(i => i.id === activePage);
+  const title = item ? `${item.icon} ${item.label}` : (SUPERADMIN_LABELS[activePage] ?? 'Sellyx');
+  const branch = branches.find(b => b.id === activeBranchId)?.name ?? user?.branch?.name;
+  return (
+    <header className="shrink-0 flex items-center gap-3 px-3 py-2.5 bg-slate-900 border-b border-slate-700/50 pt-[max(0.625rem,env(safe-area-inset-top))]">
+      <button onClick={onMenu} aria-label="Abrir menú"
+        className="w-10 h-10 flex items-center justify-center rounded-xl text-white text-xl bg-slate-800 active:bg-slate-700">
+        ☰
+      </button>
+      <div className="min-w-0 flex-1">
+        <p className="text-white font-semibold text-sm truncate">{title}</p>
+        {user?.organization && (
+          <p className="text-slate-500 text-xs truncate">
+            {user.organization.name}{branch ? ` · ${branch}` : ''}
+          </p>
+        )}
+      </div>
+    </header>
+  );
+}
+
 export default function AppLayout() {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
+  const isMobile = useIsMobile();
   const isSuperAdmin = user?.role === 'superadmin';
-  const [activePage, setActivePage] = useState(isSuperAdmin ? 'organizations' : 'home');
+  // En el celular (web) el admin entra directo a Reportes: la pantalla de
+  // ventas está pensada para PC/tablet. En escritorio/Tauri, igual que siempre.
+  const [activePage, setActivePage] = useState(
+    isSuperAdmin ? 'organizations'
+      : isMobile && hasPermission('reports:view') ? 'reports'
+      : 'home',
+  );
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const sub            = user?.subscription;
   const isExpired      = !isSuperAdmin && sub && (sub.status === 'expired' || sub.status === 'cancelled');
 
   return (
-    <div className="flex h-screen bg-slate-800 overflow-hidden">
-      <Sidebar activePage={activePage} onNavigate={setActivePage} />
+    <div className="flex h-screen bg-slate-800 overflow-hidden m:h-[100dvh] m:flex-col">
+      <Sidebar activePage={activePage} onNavigate={setActivePage}
+        mobileOpen={menuOpen} onMobileClose={() => setMenuOpen(false)} />
+      {isMobile && <MobileTopBar activePage={activePage} onMenu={() => setMenuOpen(true)} />}
       <div className="flex flex-1 min-h-0 overflow-hidden">
         {isExpired
           ? <ExpiredScreen />

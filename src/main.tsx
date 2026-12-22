@@ -4,7 +4,12 @@ import App from './App';
 import OrderPublicPage from './public/OrderPublicPage';
 import JobApplicationPage from './public/JobApplicationPage';
 import { initAnalytics } from './lib/analytics';
+import { isTauri } from './lib/isTauri';
 import './App.css';
+
+// Habilita los estilos responsive de celular (variante `m:` de Tailwind) solo
+// en la web. En Tauri (escritorio) no se agrega: su layout no cambia.
+if (!isTauri()) document.documentElement.classList.add('web');
 
 // Las mini-webs públicas (/order/:token de pedidos y /jobs/:code de
 // contratación) son árboles React AISLADOS: sin AuthProvider ni nada de Tauri.

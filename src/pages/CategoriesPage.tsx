@@ -222,10 +222,10 @@ export default function CategoriesPage() {
     <div className="flex-1 flex flex-col bg-slate-800 overflow-hidden">
 
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/50 shrink-0">
-        <div>
-          <h1 className="text-white text-xl font-bold">Categorías</h1>
-          <div className="flex items-center gap-2 mt-0.5">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/50 shrink-0 m:flex-wrap m:gap-2 m:px-3 m:py-3">
+        <div className="m:min-w-0">
+          <h1 className="text-white text-xl font-bold m:text-lg">Categorías</h1>
+          <div className="flex items-center gap-2 mt-0.5 m:flex-wrap m:gap-x-2 m:gap-y-0">
             <p className="text-slate-500 text-sm">{categories.length} registradas</p>
             <span className="text-slate-700">·</span>
             <span className={`text-sm font-medium ${activeCount >= 3 ? 'text-yellow-400' : 'text-green-400'}`}>
@@ -236,7 +236,7 @@ export default function CategoriesPage() {
         </div>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition"
+          className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition m:w-full m:justify-center"
         >
           <span className="text-lg">+</span> Nueva categoría
         </button>
@@ -244,11 +244,11 @@ export default function CategoriesPage() {
 
       {/* Branch filter */}
       {isAdmin && (
-        <div className="px-6 py-3 border-b border-slate-700/50 shrink-0">
+        <div className="px-6 py-3 border-b border-slate-700/50 shrink-0 m:px-3">
           <select
             value={filterBranchId ?? ''}
             onChange={e => setFilterBranchId(e.target.value ? +e.target.value : null)}
-            className="bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500"
+            className="bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 m:w-full m:text-base"
           >
             {branches.map(b => (
               <option key={b.id} value={b.id}>📍 {b.name}</option>
@@ -258,7 +258,7 @@ export default function CategoriesPage() {
       )}
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-6 m:p-3">
         {categories.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <p className="text-5xl mb-3">🗂️</p>
@@ -272,7 +272,7 @@ export default function CategoriesPage() {
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 m:gap-3">
             {categories.map((cat, idx) => {
               const col = getColor(cat.color);
               return (
@@ -282,17 +282,17 @@ export default function CategoriesPage() {
                     ${cat.isActive ? 'border-slate-700/50 hover:border-slate-600' : 'border-slate-700/20 opacity-60'}`}
                 >
                   {/* Color banner */}
-                  <div className={`${col.bg} border-b ${col.border} px-5 py-4 flex items-center justify-between`}>
-                    <div className="flex items-center gap-3">
+                  <div className={`${col.bg} border-b ${col.border} px-5 py-4 flex items-center justify-between m:px-4 m:gap-2`}>
+                    <div className="flex items-center gap-3 m:min-w-0">
                       <span className="text-3xl">{cat.emoji || '🍽️'}</span>
                       <div>
-                        <h3 className={`font-bold text-base ${col.text}`}>{cat.name}</h3>
+                        <h3 className={`font-bold text-base ${col.text} m:[overflow-wrap:anywhere]`}>{cat.name}</h3>
                         <span className={`text-xs ${col.text} opacity-70`}>
                           {productCount(cat)} producto{productCount(cat) !== 1 ? 's' : ''}
                         </span>
                       </div>
                     </div>
-                    <div className="flex flex-col items-end gap-1.5">
+                    <div className="flex flex-col items-end gap-1.5 m:shrink-0">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs text-slate-500 font-mono font-bold">#{idx + 1}</span>
                         <span className={`text-xs px-2 py-0.5 rounded-full font-medium border ${col.bg} ${col.text} ${col.border}`}>
@@ -308,7 +308,7 @@ export default function CategoriesPage() {
                   </div>
 
                   {/* Body */}
-                  <div className="px-5 py-4">
+                  <div className="px-5 py-4 m:px-4">
                     {cat.description ? (
                       <p className="text-slate-400 text-sm leading-relaxed line-clamp-2">{cat.description}</p>
                     ) : (
@@ -317,7 +317,7 @@ export default function CategoriesPage() {
                   </div>
 
                   {/* Actions */}
-                  <div className="flex items-center gap-2 px-5 py-3 border-t border-slate-700/40">
+                  <div className="flex items-center gap-2 px-5 py-3 border-t border-slate-700/40 m:px-4">
                     {/* Reorder */}
                     <div className="flex flex-col gap-0.5 shrink-0">
                       <button
@@ -367,14 +367,14 @@ export default function CategoriesPage() {
       {showModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-md shadow-2xl flex flex-col max-h-[90vh]">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 m:px-4">
               <h2 className="text-white font-bold text-lg">
                 {editing ? 'Editar categoría' : 'Nueva categoría'}
               </h2>
               <button onClick={() => setShowModal(false)} className="text-slate-500 hover:text-white text-xl transition">✕</button>
             </div>
 
-            <div className="p-6 space-y-5 overflow-y-auto flex-1">
+            <div className="p-6 space-y-5 overflow-y-auto flex-1 m:p-4">
 
               {/* Emoji + nombre en fila */}
               <div className="flex gap-3 items-start">
@@ -402,13 +402,13 @@ export default function CategoriesPage() {
                   )}
                 </div>
 
-                <div className="flex-1">
+                <div className="flex-1 m:min-w-0">
                   <label className="block text-slate-400 text-xs mb-1.5">Nombre *</label>
                   <input
                     value={form.name}
                     onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                     placeholder="Ej: Comida, Bebidas, Postres..."
-                    className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base"
                     autoFocus
                   />
                 </div>
@@ -421,7 +421,7 @@ export default function CategoriesPage() {
                   value={form.description}
                   onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                   placeholder="Ej: Platos principales del menú"
-                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base"
                 />
               </div>
 
@@ -449,11 +449,11 @@ export default function CategoriesPage() {
               {/* Preview */}
               <div>
                 <label className="block text-slate-400 text-xs mb-2">Vista previa</label>
-                <div className={`${getColor(form.color).bg} border ${getColor(form.color).border} rounded-xl px-4 py-3 flex items-center gap-3`}>
+                <div className={`${getColor(form.color).bg} border ${getColor(form.color).border} rounded-xl px-4 py-3 flex items-center gap-3 m:min-w-0`}>
                   <span className="text-2xl">{form.emoji}</span>
                   <div>
-                    <p className={`font-bold text-sm ${getColor(form.color).text}`}>{form.name || 'Nombre de categoría'}</p>
-                    {form.description && <p className={`text-xs opacity-70 ${getColor(form.color).text}`}>{form.description}</p>}
+                    <p className={`font-bold text-sm ${getColor(form.color).text} m:[overflow-wrap:anywhere]`}>{form.name || 'Nombre de categoría'}</p>
+                    {form.description && <p className={`text-xs opacity-70 ${getColor(form.color).text} m:[overflow-wrap:anywhere]`}>{form.description}</p>}
                   </div>
                 </div>
               </div>
@@ -464,7 +464,7 @@ export default function CategoriesPage() {
                 const cantActivateEdit = form.isActive === false && !!editing && !editing.isActive && activeCount >= 3;
                 const blocked = cantActivate || cantActivateEdit;
                 return (
-                  <div className={`flex items-center justify-between rounded-xl px-4 py-3 ${blocked ? 'bg-yellow-500/10 border border-yellow-500/20' : 'bg-slate-700/40'}`}>
+                  <div className={`flex items-center justify-between rounded-xl px-4 py-3 m:gap-3 ${blocked ? 'bg-yellow-500/10 border border-yellow-500/20' : 'bg-slate-700/40'}`}>
                     <div>
                       <p className="text-white text-sm font-medium">Activa</p>
                       <p className={`text-xs ${blocked ? 'text-yellow-400' : 'text-slate-500'}`}>
@@ -475,7 +475,7 @@ export default function CategoriesPage() {
                       type="button"
                       disabled={blocked}
                       onClick={() => !blocked && setForm(f => ({ ...f, isActive: !f.isActive }))}
-                      className={`w-12 h-6 rounded-full transition-colors relative ${form.isActive ? 'bg-blue-600' : 'bg-slate-600'} ${blocked ? 'opacity-40 cursor-not-allowed' : ''}`}
+                      className={`w-12 h-6 rounded-full transition-colors relative m:shrink-0 ${form.isActive ? 'bg-blue-600' : 'bg-slate-600'} ${blocked ? 'opacity-40 cursor-not-allowed' : ''}`}
                     >
                       <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${form.isActive ? 'translate-x-6' : 'translate-x-0'}`} />
                     </button>
@@ -492,7 +492,7 @@ export default function CategoriesPage() {
 
             </div>
 
-            <div className="flex gap-3 px-6 py-4 border-t border-slate-700">
+            <div className="flex gap-3 px-6 py-4 border-t border-slate-700 m:px-4">
               <button
                 onClick={() => setShowModal(false)}
                 className="flex-1 bg-slate-700 hover:bg-slate-600 text-white py-2.5 rounded-xl text-sm font-medium transition"

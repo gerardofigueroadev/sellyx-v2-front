@@ -428,8 +428,11 @@ function CloseShiftModal({ onConfirm, onClose }: {
   onConfirm: (amount: number, notes: string, cancelPending: boolean) => Promise<void>;
   onClose: () => void;
 }) {
-  const { currency, hasPermission } = useAuth();
-  const hideAmounts = !hasPermission('reports:view'); // cajero: solo cantidades
+  const { currency } = useAuth();
+  // Cierre ciego: quien cierra caja no ve montos, sea cajero o admin (en
+  // Papipollos la cajera usa una cuenta admin). Los montos se ven en
+  // Reportes → Turnos y en Turnos → Ver resumen.
+  const hideAmounts = true;
   const [step, setStep]           = useState<'amount' | 'warning'>('amount');
   const [amount, setAmount]       = useState('');
   const [notes, setNotes]         = useState('');
@@ -1268,7 +1271,8 @@ export default function HomePage() {
         />
       )}
       {/* Auto-print on shift close */}
-      {printReport && <ShiftPrintReceipt data={printReport} orgName={orgName} currency={currency} hideAmounts={!hasPermission('reports:view')} />}
+      {/* Voucher del cierre: siempre sin montos (cierre ciego, ver CloseShiftModal) */}
+      {printReport && <ShiftPrintReceipt data={printReport} orgName={orgName} currency={currency} hideAmounts />}
       {/* Impresión de tickets: cliente primero, luego cocina (2 cortes separados) */}
       {printTicket && printPhase === 'client' && (
         <div id="thermal-print-area">

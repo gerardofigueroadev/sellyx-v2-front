@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import PedidosYaPrintReceipt from '../components/PedidosYaPrintReceipt';
 import { applyPrinterAndPrint } from '../hooks/usePrinterStore';
+import { useIsMobile } from '../hooks/useIsMobile';
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend,
@@ -29,7 +30,7 @@ interface Product  { name: string; qty: number; total: number; }
 interface ShiftRow {
   id: number; openedAt: string; closedAt: string | null;
   branch: string; cashier: string; openingAmount: number;
-  closingAmount: number | null; sales: number; orders: number;
+  closingAmount: number | null; sales: number; cashSales: number; orders: number;
   difference: number | null;
 }
 
@@ -54,6 +55,9 @@ const PRESETS = [
   { label: 'Últimos 30d', from: () => daysAgo(29),  to: () => today() },
 ];
 
+// Celular (web): celdas compactas en las tablas de reportes.
+const M_TABLE = 'm:[&_td]:px-2 m:[&_th]:px-2 m:[&_th]:tracking-normal';
+
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#f97316'];
 
 // ─── UI helpers ───────────────────────────────────────────────────────────────
@@ -68,9 +72,9 @@ function StatCard({ label, value, sub, color = 'blue' }: {
     red:    'bg-red-500/10 border-red-500/20 text-red-400',
   };
   return (
-    <div className={`rounded-2xl border p-4 ${colors[color]}`}>
+    <div className={`rounded-2xl border p-4 m:p-3 m:min-w-0 ${colors[color]}`}>
       <p className="text-xs font-medium opacity-70 mb-1">{label}</p>
-      <p className="text-2xl font-black text-white">{value}</p>
+      <p className="text-2xl font-black text-white m:text-lg m:truncate">{value}</p>
       {sub && <p className="text-xs mt-1 opacity-60">{sub}</p>}
     </div>
   );
@@ -78,8 +82,8 @@ function StatCard({ label, value, sub, color = 'blue' }: {
 
 function ChartCard({ title, children, loading }: { title: string; children: React.ReactNode; loading: boolean }) {
   return (
-    <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5">
-      <h3 className="text-white font-semibold text-sm mb-4">{title}</h3>
+    <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 m:p-3">
+      <h3 className="text-white font-semibold text-sm mb-4 m:mb-3">{title}</h3>
       {loading
         ? <div className="h-52 rounded-xl bg-slate-700/40 animate-pulse" />
         : children}
@@ -106,6 +110,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 function TabVentas({ token, params, loading }: {
   token: string; params: string; loading: boolean;
 }) {
+  const isMobile = useIsMobile();
+  const yWidth = isMobile ? 44 : 60;
   const [hourData, setHourData] = useState<HourRow[]>([]);
   const [dayData,  setDayData]  = useState<DayRow[]>([]);
   const [loadingLocal, setLoadingLocal] = useState(true);
@@ -129,7 +135,7 @@ function TabVentas({ token, params, loading }: {
           <LineChart data={hourData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
             <XAxis dataKey="hour" tick={{ fill: '#94a3b8', fontSize: 10 }} interval={2} />
-            <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} />
+            <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} width={yWidth} />
             <Tooltip content={<CustomTooltip />} />
             <Line type="monotone" dataKey="total" name="Ventas" stroke="#3b82f6" strokeWidth={2} dot={false} />
           </LineChart>
@@ -143,7 +149,7 @@ function TabVentas({ token, params, loading }: {
               <BarChart data={dayData.map(d => ({ ...d, day: fmtDay(d.day) }))}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
                 <XAxis dataKey="day" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} width={yWidth} />
                 <Tooltip content={<CustomTooltip />} />
                 <Bar dataKey="total" name="Ventas" fill="#3b82f6" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -159,6 +165,7 @@ function TabProductos({ token, params, loading }: {
   token: string; params: string; loading: boolean;
 }) {
   const { currency } = useAuth();
+  const isMobile = useIsMobile();
   const [data, setData] = useState<Product[]>([]);
   const [loadingLocal, setLoadingLocal] = useState(true);
 
@@ -182,7 +189,7 @@ function TabProductos({ token, params, loading }: {
               <BarChart data={top10} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
                 <XAxis type="number" tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                <YAxis type="category" dataKey="name" tick={{ fill: '#94a3b8', fontSize: 11 }} width={120} />
+                <YAxis type="category" dataKey="name" tick={{ fill: '#94a3b8', fontSize: isMobile ? 10 : 11 }} width={isMobile ? 96 : 120} />
                 <Tooltip content={<CustomTooltip />} />
                 <Bar dataKey="qty" name="Cantidad" radius={[0, 4, 4, 0]}>
                   {top10.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
@@ -194,8 +201,8 @@ function TabProductos({ token, params, loading }: {
 
       {/* Tabla detalle */}
       {!isLoading && data.length > 0 && (
-        <div className="bg-slate-800 border border-slate-700/50 rounded-2xl overflow-hidden">
-          <table className="w-full text-left text-sm">
+        <div className="bg-slate-800 border border-slate-700/50 rounded-2xl overflow-hidden m:overflow-x-auto">
+          <table className={`w-full text-left text-sm ${M_TABLE}`}>
             <thead>
               <tr className="border-b border-slate-700 bg-slate-900/50">
                 <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400">#</th>
@@ -226,6 +233,7 @@ function TabTurnos({ token, params, loading }: {
   token: string; params: string; loading: boolean;
 }) {
   const { currency } = useAuth();
+  const isMobile = useIsMobile();
   const [data, setData] = useState<ShiftRow[]>([]);
   const [loadingLocal, setLoadingLocal] = useState(true);
 
@@ -252,12 +260,55 @@ function TabTurnos({ token, params, loading }: {
     </div>
   );
 
+  const diffClass = (d: number) => d === 0 ? 'text-green-400' : d > 0 ? 'text-blue-400' : 'text-red-400';
+
+  // Celular (web): una tarjeta por cierre de caja en vez de la tabla ancha.
+  if (isMobile) return (
+    <div className="space-y-3">
+      {data.map(s => (
+        <div key={s.id} className="bg-slate-800 border border-slate-700/50 rounded-2xl p-4 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-white font-semibold truncate">{s.cashier}</p>
+              <p className="text-slate-500 text-xs truncate">{s.branch}</p>
+            </div>
+            {s.closedAt
+              ? <span className="shrink-0 bg-slate-700/60 text-slate-400 text-xs font-medium px-2 py-0.5 rounded-full">Cerrado</span>
+              : <span className="shrink-0 bg-green-500/15 text-green-400 text-xs font-semibold px-2 py-0.5 rounded-full">Abierto</span>}
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="bg-slate-700/40 rounded-lg px-3 py-2">
+              <p className="text-slate-500">Apertura</p>
+              <p className="text-slate-300 font-medium">{fmtDt(s.openedAt)}</p>
+            </div>
+            <div className="bg-slate-700/40 rounded-lg px-3 py-2">
+              <p className="text-slate-500">Cierre</p>
+              <p className="text-slate-300 font-medium">{s.closedAt ? fmtDt(s.closedAt) : '—'}</p>
+            </div>
+          </div>
+          <div className="space-y-1.5 text-sm">
+            <div className="flex justify-between"><span className="text-slate-400">Órdenes</span><span className="text-slate-300">{s.orders}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Ventas</span><span className="text-white font-semibold">{bs(s.sales, currency)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Esperado caja</span><span className="text-slate-300">{bs(s.openingAmount + (s.cashSales ?? 0), currency)}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Contado</span><span className="text-slate-300">{s.closingAmount === null ? '—' : bs(s.closingAmount, currency)}</span></div>
+          </div>
+          {s.difference !== null && (
+            <div className={`flex justify-between rounded-lg px-3 py-2 text-sm font-semibold bg-slate-900/50 ${diffClass(s.difference)}`}>
+              <span>Diferencia</span>
+              <span>{s.difference >= 0 ? '+' : ''}{bs(s.difference, currency)}</span>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+
   return (
     <div className="bg-slate-800 border border-slate-700/50 rounded-2xl overflow-hidden">
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-slate-700 bg-slate-900/50">
-            {['Cajero','Sucursal','Apertura','Cierre','Órdenes','Ventas','Dif. caja'].map(h => (
+            {['Cajero','Sucursal','Apertura','Cierre','Órdenes','Ventas','Esperado caja','Contado','Dif. caja'].map(h => (
               <th key={h} className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap">{h}</th>
             ))}
           </tr>
@@ -271,6 +322,9 @@ function TabTurnos({ token, params, loading }: {
               <td className="px-4 py-3 text-slate-300 text-xs">{s.closedAt ? fmtDt(s.closedAt) : <span className="text-green-400">Abierto</span>}</td>
               <td className="px-4 py-3 text-slate-300">{s.orders}</td>
               <td className="px-4 py-3 text-white font-semibold">{bs(s.sales, currency)}</td>
+              {/* Efectivo que debería haber: apertura + ventas en efectivo (igual que el backend) */}
+              <td className="px-4 py-3 text-slate-300">{bs(s.openingAmount + (s.cashSales ?? 0), currency)}</td>
+              <td className="px-4 py-3 text-slate-300">{s.closingAmount === null ? <span className="text-slate-500">—</span> : bs(s.closingAmount, currency)}</td>
               <td className="px-4 py-3">
                 {s.difference === null ? <span className="text-slate-500">—</span> : (
                   <span className={`font-semibold text-xs ${s.difference === 0 ? 'text-green-400' : s.difference > 0 ? 'text-blue-400' : 'text-red-400'}`}>
@@ -289,6 +343,7 @@ function TabTurnos({ token, params, loading }: {
 // ─── Tab: Pagos ────────────────────────────────────────────────────────────────
 function TabPagos({ summary, loading }: { summary: Summary | null; loading: boolean }) {
   const { currency } = useAuth();
+  const isMobile = useIsMobile();
   if (loading || !summary) return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
       {[1,2].map(i => <div key={i} className="h-64 rounded-2xl bg-slate-800 border border-slate-700/50 animate-pulse" />)}
@@ -315,7 +370,7 @@ function TabPagos({ summary, loading }: { summary: Summary | null; loading: bool
       <ChartCard title="Distribución por método de pago" loading={false}>
         <ResponsiveContainer width="100%" height={220}>
           <PieChart>
-            <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''} ${((percent ?? 0) * 100).toFixed(0)}%`} labelLine={false}>
+            <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={isMobile ? 64 : 80} label={({ name, percent }: { name?: string; percent?: number }) => `${name ?? ''} ${((percent ?? 0) * 100).toFixed(0)}%`} labelLine={false}>
               {pieData.map((d, i) => <Cell key={i} fill={d.color} />)}
             </Pie>
             <Legend formatter={(v) => <span className="text-slate-300 text-xs">{v}</span>} />
@@ -324,7 +379,7 @@ function TabPagos({ summary, loading }: { summary: Summary | null; loading: bool
         </ResponsiveContainer>
       </ChartCard>
 
-      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-4">
+      <div className="bg-slate-800 border border-slate-700/50 rounded-2xl p-5 space-y-4 m:p-4">
         <h3 className="text-white font-semibold text-sm">Detalle</h3>
         {pieData.map(d => (
           <div key={d.name} className="flex items-center justify-between">
@@ -375,6 +430,7 @@ const fmtWeekDay = (d: string) =>
 
 function TabPedidosYa({ token, branchId }: { token: string; branchId: string }) {
   const { currency, hasPermission, user } = useAuth();
+  const isMobile = useIsMobile();
   const toast = useToast();
   const canVoid = hasPermission('orders:void');
   const orgName = (user as any)?.organization?.name ?? 'Mi Negocio';
@@ -449,13 +505,13 @@ function TabPedidosYa({ token, branchId }: { token: string; branchId: string }) 
         {offset === 0
           ? <span className="text-xs text-amber-400">Semana en curso (cierra el miércoles)</span>
           : <button onClick={() => setOffset(0)} className="text-xs text-blue-400 hover:text-blue-300">Ir a la semana actual</button>}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex gap-2 m:ml-0 m:w-full">
           <button onClick={copySummary} disabled={!data || data.count === 0}
-            className="bg-slate-800 hover:bg-slate-700 border border-slate-700 disabled:opacity-40 text-slate-200 text-sm px-3 py-1.5 rounded-xl">
+            className="bg-slate-800 hover:bg-slate-700 border border-slate-700 disabled:opacity-40 text-slate-200 text-sm px-3 py-1.5 rounded-xl m:flex-1 m:py-2">
             📋 Copiar resumen
           </button>
           <button onClick={() => setPrinting(true)} disabled={!data || data.count === 0 || printing}
-            className="bg-slate-800 hover:bg-slate-700 border border-slate-700 disabled:opacity-40 text-slate-200 text-sm px-3 py-1.5 rounded-xl">
+            className="bg-slate-800 hover:bg-slate-700 border border-slate-700 disabled:opacity-40 text-slate-200 text-sm px-3 py-1.5 rounded-xl m:flex-1 m:py-2">
             🖨️ Imprimir
           </button>
         </div>
@@ -465,7 +521,7 @@ function TabPedidosYa({ token, branchId }: { token: string; branchId: string }) 
         <PedidosYaPrintReceipt data={{ ...data, from, to }} orgName={orgName} currency={currency} />
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 m:grid-cols-2 m:gap-2 m:[&>*:last-child]:col-span-2">
         {loading ? [1, 2, 3].map(i => <div key={i} className="h-24 rounded-2xl bg-slate-800 border border-slate-700/50 animate-pulse" />) : (
           <>
             <StatCard label="Pedidos"   value={String(data?.count ?? 0)}         sub="en la semana"          color="red" />
@@ -486,7 +542,7 @@ function TabPedidosYa({ token, branchId }: { token: string; branchId: string }) 
         <>
           <div className="bg-slate-800 border border-slate-700/50 rounded-2xl overflow-hidden">
             <h3 className="text-white font-semibold text-sm px-4 pt-4 pb-2">Qué se llevaron</h3>
-            <table className="w-full text-left text-sm">
+            <table className={`w-full text-left text-sm ${M_TABLE}`}>
               <thead>
                 <tr className="border-b border-slate-700 bg-slate-900/50">
                   <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400">Producto</th>
@@ -508,6 +564,26 @@ function TabPedidosYa({ token, branchId }: { token: string; branchId: string }) 
 
           <div className="bg-slate-800 border border-slate-700/50 rounded-2xl overflow-hidden">
             <h3 className="text-white font-semibold text-sm px-4 pt-4 pb-2">Pedidos</h3>
+            {isMobile ? (
+              // Celular (web): lista de pedidos en vez de la tabla de 6 columnas.
+              <div className="divide-y divide-slate-700/50">
+                {data.orders.map(o => (
+                  <div key={o.id} className="px-4 py-3 space-y-1">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-slate-300 text-xs">{fmtDt(o.createdAt)}{o.externalCode ? ` · #${o.externalCode}` : ''}</span>
+                      <span className="text-white font-semibold text-sm whitespace-nowrap">{bs(o.total, currency)}</span>
+                    </div>
+                    <p className="text-slate-400 text-xs">{o.items.map(i => `${i.qty}× ${i.name}`).join(', ')}</p>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-slate-500 text-xs">{o.cashier ?? '—'}</span>
+                      {canVoid && (
+                        <button onClick={() => voidOrder(o.id)} className="text-xs text-slate-500 hover:text-red-400 py-1">Anular</button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-700 bg-slate-900/50">
@@ -533,6 +609,7 @@ function TabPedidosYa({ token, branchId }: { token: string; branchId: string }) 
                 ))}
               </tbody>
             </table>
+            )}
           </div>
         </>
       )}
@@ -603,21 +680,22 @@ export default function ReportsPage() {
   return (
     <div className="flex flex-1 flex-col overflow-hidden bg-slate-900">
       {/* Header */}
-      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5">
+      {/* En celular el título ya está en la barra superior */}
+      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5 m:hidden">
         <h1 className="text-xl font-bold text-white">Reportes</h1>
         <p className="text-slate-400 text-sm mt-0.5">Análisis de ventas, productos y turnos</p>
       </div>
 
       {/* Filtros */}
-      <div className="shrink-0 border-b border-slate-700/50 px-6 py-4 flex flex-wrap items-center gap-3">
+      <div className="shrink-0 border-b border-slate-700/50 px-6 py-4 flex flex-wrap items-center gap-3 m:px-3 m:py-3 m:gap-2">
         {/* Presets (PedidosYa tiene su propio selector de semana) */}
         {!isPedidosYa && <>
-        <div className="flex gap-1 bg-slate-800 border border-slate-700/50 rounded-xl p-1">
+        <div className="flex gap-1 bg-slate-800 border border-slate-700/50 rounded-xl p-1 m:w-full">
           {PRESETS.map(p => {
             const active = p.from() === from && p.to() === to;
             return (
               <button key={p.label} onClick={() => applyPreset(p)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${active ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}>
+                className={`px-3 py-1 rounded-lg text-xs font-semibold transition m:flex-1 m:px-1 m:py-1.5 m:whitespace-nowrap ${active ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'}`}>
                 {p.label}
               </button>
             );
@@ -625,28 +703,28 @@ export default function ReportsPage() {
         </div>
 
         {/* Rango manual */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 m:w-full">
           <input type="date" value={from} onChange={e => setFrom(e.target.value)}
-            className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 m:flex-1 m:min-w-0 m:text-base m:px-2" />
           <span className="text-slate-500 text-sm">—</span>
           <input type="date" value={to} onChange={e => setTo(e.target.value)}
-            className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 m:flex-1 m:min-w-0 m:text-base m:px-2" />
         </div>
         </>}
 
         {/* Selector de sucursal (solo admin) */}
         {isAdmin && (
           <select value={branchId} onChange={e => setBranchId(e.target.value)}
-            className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            className="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 m:w-full m:text-base">
             <option value="all">Todas las sucursales</option>
             {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
           </select>
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+      <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5 m:px-3 m:py-4 m:space-y-4">
         {/* Tarjetas resumen (ventas de caja; no aplican a PedidosYa) */}
-        <div className={`grid grid-cols-2 lg:grid-cols-5 gap-4 ${isPedidosYa ? 'hidden' : ''}`}>
+        <div className={`grid grid-cols-2 lg:grid-cols-5 gap-4 m:gap-2 m:[&>*:last-child]:col-span-2 ${isPedidosYa ? 'hidden' : ''}`}>
           {loading ? (
             [1,2,3,4,5].map(i => <div key={i} className="h-24 rounded-2xl bg-slate-800 border border-slate-700/50 animate-pulse" />)
           ) : summary ? (
@@ -661,10 +739,10 @@ export default function ReportsPage() {
         </div>
 
         {/* Pestañas */}
-        <div className="flex gap-1 border-b border-slate-700/50 pb-0">
+        <div className="flex gap-1 border-b border-slate-700/50 pb-0 m:overflow-x-auto m:-mx-3 m:px-3 m:[&::-webkit-scrollbar]:hidden m:[scrollbar-width:none]">
           {tabs.map(t => (
             <button key={t.id} onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-2 text-sm font-medium transition rounded-t-lg ${
+              className={`px-4 py-2 text-sm font-medium transition rounded-t-lg m:shrink-0 m:whitespace-nowrap m:px-3 ${
                 activeTab === t.id ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
               }`}>
               {t.label}

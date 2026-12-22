@@ -114,7 +114,7 @@ function ApplicationDetailModal({
   const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
     <div className="flex items-start justify-between gap-3 text-sm py-1.5 border-b border-slate-700/40 last:border-0">
       <span className="text-slate-400 shrink-0">{label}</span>
-      <span className="text-slate-200 text-right">{value}</span>
+      <span className="text-slate-200 text-right m:min-w-0 m:[overflow-wrap:anywhere]">{value}</span>
     </div>
   );
 
@@ -122,12 +122,12 @@ function ApplicationDetailModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-md bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-700 shrink-0">
-          <div>
-            <h2 className="text-white font-black text-xl">{app.firstName} {app.lastName}</h2>
+        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-700 shrink-0 m:px-4 m:gap-2">
+          <div className="m:min-w-0">
+            <h2 className="text-white font-black text-xl m:text-lg m:[overflow-wrap:anywhere]">{app.firstName} {app.lastName}</h2>
             <p className="text-slate-500 text-xs mt-0.5">Postuló el {formatDate(app.createdAt)}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 m:shrink-0 m:flex-wrap m:justify-end">
             {app.isDuplicate && (
               <span className="text-xs font-semibold px-2.5 py-1 rounded-full border bg-amber-500/15 text-amber-400 border-amber-500/20">
                 Duplicado
@@ -141,7 +141,7 @@ function ApplicationDetailModal({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="flex-1 overflow-y-auto px-6 py-4 m:px-4">
           {app.category === 'descartado' && app.discardReason && (
             <div className="mb-3 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3">
               <p className="text-red-400 text-xs font-semibold uppercase tracking-wide mb-0.5">Motivo del descarte</p>
@@ -180,7 +180,7 @@ function ApplicationDetailModal({
         </div>
 
         {/* Footer: estado de revisión */}
-        <div className="px-6 py-4 border-t border-slate-700 shrink-0">
+        <div className="px-6 py-4 border-t border-slate-700 shrink-0 m:px-4">
           <p className="text-slate-400 text-xs mb-2">Estado de revisión: <span className="text-slate-200 font-medium">{STATUS_LABEL[app.status]}</span></p>
           <div className="flex gap-2">
             <button disabled={loading || app.status === 'reviewed'} onClick={() => setStatus('reviewed')}
@@ -327,15 +327,15 @@ export default function ApplicationsPage() {
   return (
     <div className="flex-1 flex flex-col bg-slate-900 min-h-0 overflow-hidden">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-slate-700/50 shrink-0">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
+      <div className="px-6 py-4 border-b border-slate-700/50 shrink-0 m:px-3 m:py-3">
+        <div className="flex items-start justify-between gap-4 flex-wrap m:gap-3">
           <div>
-            <h1 className="text-white font-black text-2xl">Postulaciones</h1>
+            <h1 className="text-white font-black text-2xl m:text-lg">Postulaciones</h1>
             <p className="text-slate-500 text-sm">Candidatos del formulario de contratación</p>
           </div>
 
           {/* Config del formulario: qué turnos se preguntan (independientes). */}
-          <div className="bg-slate-800 border border-slate-700/50 rounded-xl px-4 py-3">
+          <div className="bg-slate-800 border border-slate-700/50 rounded-xl px-4 py-3 m:w-full m:px-3">
             <p className="text-slate-400 text-xs mb-2">Preguntas de turno en el formulario</p>
             <div className="space-y-2">
               <ShiftToggle
@@ -358,14 +358,14 @@ export default function ApplicationsPage() {
         <div className="flex flex-wrap items-center gap-2 mt-3">
           {FILTERS.map(f => (
             <button key={f.key} onClick={() => setFilter(f.key)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${filter === f.key ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'}`}>
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition m:px-2.5 ${filter === f.key ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'}`}>
               {f.label}
             </button>
           ))}
           <span className="text-slate-600 mx-1">|</span>
           {PERIOD_LABELS.map(p => (
             <button key={p.key} onClick={() => setPeriod(p.key)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition ${period === p.key ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'}`}>
+              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition m:px-2.5 ${period === p.key ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'}`}>
               {p.label}
             </button>
           ))}
@@ -373,7 +373,7 @@ export default function ApplicationsPage() {
       </div>
 
       {/* List */}
-      <div className="flex-1 overflow-y-auto px-6 py-4">
+      <div className="flex-1 overflow-y-auto px-6 py-4 m:px-3 m:py-3">
         {loading ? (
           <p className="text-slate-500 text-sm text-center py-10">Cargando postulaciones…</p>
         ) : apps.length === 0 ? (
@@ -417,21 +417,21 @@ export default function ApplicationsPage() {
 
       {/* Paginación */}
       {total > 0 && (
-        <div className="shrink-0 border-t border-slate-700/50 px-6 py-3 flex items-center justify-between">
+        <div className="shrink-0 border-t border-slate-700/50 px-6 py-3 flex items-center justify-between m:px-3 m:gap-2">
           <span className="text-slate-500 text-xs">
             {total} postulación(es) · página {page} de {totalPages}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 m:shrink-0">
             <button
               onClick={goPrev}
               disabled={loading || page <= 1}
-              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition">
+              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition m:px-2.5">
               ← Anterior
             </button>
             <button
               onClick={goNext}
               disabled={loading || page >= totalPages}
-              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition">
+              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition m:px-2.5">
               Siguiente →
             </button>
           </div>

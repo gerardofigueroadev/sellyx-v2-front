@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 import API_URL from '../config';
 const API = `${API_URL}/api`;
@@ -181,7 +182,7 @@ function CopyModal({ token, branches, currentBranchId, onClose, onDone }: {
       <div className="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-sm shadow-2xl flex flex-col max-h-[90vh]">
 
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 shrink-0">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 shrink-0 m:px-4">
           <div className="flex items-center gap-2">
             <span className="text-xl">📋</span>
             <h2 className="text-white font-bold">Copiar productos</h2>
@@ -191,7 +192,7 @@ function CopyModal({ token, branches, currentBranchId, onClose, onDone }: {
 
         {result ? (
           /* ── Result screen ── */
-          <div className="p-6 text-center">
+          <div className="p-6 text-center m:p-4">
             <div className="w-16 h-16 bg-green-500/15 border border-green-500/30 rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-3xl">✅</span>
             </div>
@@ -217,7 +218,7 @@ function CopyModal({ token, branches, currentBranchId, onClose, onDone }: {
           </div>
         ) : (
           /* ── Form screen ── */
-          <div className="p-6 space-y-5 overflow-y-auto flex-1">
+          <div className="p-6 space-y-5 overflow-y-auto flex-1 m:p-4">
             <p className="text-slate-400 text-sm">
               Copia todos los productos de una sucursal a otra. Los productos que ya existen en el destino se omiten.
             </p>
@@ -228,7 +229,7 @@ function CopyModal({ token, branches, currentBranchId, onClose, onDone }: {
               <select
                 value={sourceId}
                 onChange={e => setSourceId(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base"
               >
                 {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
@@ -249,7 +250,7 @@ function CopyModal({ token, branches, currentBranchId, onClose, onDone }: {
               <select
                 value={targetId}
                 onChange={e => setTargetId(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full bg-slate-700 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base"
               >
                 {branches.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
@@ -293,6 +294,7 @@ export default function ProductsPage() {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [showCopyModal, setShowCopyModal] = useState(false);
+  const isMobile = useIsMobile();
 
   // Selected branch for filtering (admin can switch, others fixed to their branch)
   const [filterBranchId, setFilterBranchId] = useState<number | null>(activeBranchId);
@@ -470,17 +472,17 @@ export default function ProductsPage() {
     <div className="flex-1 flex flex-col bg-slate-800 overflow-hidden">
 
       {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/50 shrink-0 gap-4">
+      <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700/50 shrink-0 gap-4 m:flex-wrap m:px-3 m:py-3 m:gap-2">
         <div>
-          <h1 className="text-white text-xl font-bold">Productos</h1>
+          <h1 className="text-white text-xl font-bold m:text-lg">Productos</h1>
           <p className="text-slate-500 text-sm">{products.length} productos{filterBranchId ? ` en ${branches.find(b => b.id === filterBranchId)?.name ?? 'sucursal'}` : ''}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 m:w-full">
           {/* Acciones de gestión — solo con products:manage */}
           {canManage && isAdmin && (
             <button
               onClick={() => setShowCopyModal(true)}
-              className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-slate-300 hover:text-white px-4 py-2 rounded-xl text-sm font-medium transition"
+              className="flex items-center gap-2 bg-slate-700 hover:bg-slate-600 text-slate-300 hover:text-white px-4 py-2 rounded-xl text-sm font-medium transition m:flex-1 m:justify-center m:px-2"
             >
               <span>📋</span> Copiar a sucursal
             </button>
@@ -488,7 +490,7 @@ export default function ProductsPage() {
           {canManage && (
             <button
               onClick={openCreate}
-              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition"
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition m:flex-1 m:justify-center m:px-2"
             >
               <span className="text-lg">+</span> Nuevo producto
             </button>
@@ -497,14 +499,14 @@ export default function ProductsPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-3 px-6 py-3 border-b border-slate-700/50 shrink-0 flex-wrap">
+      <div className="flex items-center gap-3 px-6 py-3 border-b border-slate-700/50 shrink-0 flex-wrap m:px-3 m:gap-2">
 
         {/* Branch dropdown — only admin with multiple branches */}
         {isAdmin && (
           <select
             value={filterBranchId ?? ''}
             onChange={e => setFilterBranchId(e.target.value ? +e.target.value : null)}
-            className="bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 shrink-0"
+            className="bg-slate-700 border border-slate-600 rounded-xl px-3 py-2 text-white text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 shrink-0 m:w-full m:text-base"
           >
             <option value="">🌐 Global</option>
             {branches.map(b => (
@@ -514,19 +516,19 @@ export default function ProductsPage() {
         )}
 
         {/* Search */}
-        <div className="relative shrink-0">
+        <div className="relative shrink-0 m:w-full">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">🔍</span>
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Buscar producto..."
-            className="bg-slate-700/50 border border-slate-600 rounded-xl pl-9 pr-4 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 w-48"
+            className="bg-slate-700/50 border border-slate-600 rounded-xl pl-9 pr-4 py-2 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 w-48 m:w-full m:text-base"
           />
         </div>
 
         {/* Category pills */}
         {categories.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto flex-1 min-w-0 m:basis-full">
             <button
               onClick={() => setFilterCategoryId(null)}
               className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
@@ -556,7 +558,7 @@ export default function ProductsPage() {
       </div>
 
       {/* Grid */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-6 m:p-3">
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center">
             <p className="text-5xl mb-3">📦</p>
@@ -577,7 +579,7 @@ export default function ProductsPage() {
             return (
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: `repeat(${visibleCats.length + (uncategorized.length > 0 ? 1 : 0)}, minmax(180px, 1fr))`,
+                gridTemplateColumns: isMobile ? 'minmax(0, 1fr)' : `repeat(${visibleCats.length + (uncategorized.length > 0 ? 1 : 0)}, minmax(180px, 1fr))`,
                 gap: 12,
                 alignItems: 'start',
               }}>
@@ -638,11 +640,11 @@ export default function ProductsPage() {
       {showModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-slate-800 border border-slate-700 rounded-2xl w-full max-w-lg shadow-2xl">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 m:px-4">
               <h2 className="text-white font-bold text-lg">{editing ? 'Editar producto' : 'Nuevo producto'}</h2>
               <button onClick={() => setShowModal(false)} className="text-slate-500 hover:text-white text-xl transition">✕</button>
             </div>
-            <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
+            <div className="p-6 space-y-4 max-h-[70vh] overflow-y-auto m:p-4">
 
               {/* Emoji picker */}
               <div>
@@ -653,7 +655,7 @@ export default function ProductsPage() {
                     {form.emoji}
                   </button>
                   {showEmojiPicker && (
-                    <div className="absolute top-20 left-0 bg-slate-700 border border-slate-600 rounded-xl p-3 z-10 grid grid-cols-8 gap-1 w-72 shadow-xl">
+                    <div className="absolute top-20 left-0 bg-slate-700 border border-slate-600 rounded-xl p-3 z-10 grid grid-cols-8 gap-1 w-72 shadow-xl m:w-full m:grid-cols-7">
                       {EMOJIS.map(e => (
                         <button key={e} onClick={() => { setForm(f => ({ ...f, emoji: e })); setShowEmojiPicker(false); }}
                           className="text-xl hover:bg-slate-600 rounded-lg p-1 transition">{e}</button>
@@ -667,7 +669,7 @@ export default function ProductsPage() {
                 <label className="block text-slate-400 text-sm mb-1.5">Nombre *</label>
                 <input value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                   placeholder="Ej: Hamburguesa Clásica"
-                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
               </div>
 
               <div>
@@ -676,14 +678,14 @@ export default function ProductsPage() {
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm font-medium">{currency}</span>
                   <input type="number" min="0" step="0.50" value={form.price} onChange={e => setForm(f => ({ ...f, price: e.target.value }))}
                     placeholder="0.00"
-                    className="w-full bg-slate-700/60 border border-slate-600 rounded-xl pl-10 pr-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    className="w-full bg-slate-700/60 border border-slate-600 rounded-xl pl-10 pr-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base" />
                 </div>
               </div>
 
               <div>
                 <label className="block text-slate-400 text-sm mb-1.5">Categoría *</label>
                 <select value={form.categoryId} onChange={e => setForm(f => ({ ...f, categoryId: e.target.value }))}
-                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base">
                   <option value="">Seleccionar categoría...</option>
                   {categories.map(c => <option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}
                 </select>
@@ -693,16 +695,16 @@ export default function ProductsPage() {
                 <label className="block text-slate-400 text-sm mb-1.5">Ingredientes / Descripción</label>
                 <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                   placeholder="Ej: Pan brioche, carne 200g, lechuga, tomate, queso cheddar, salsa especial..." rows={3}
-                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" />
+                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none m:text-base" />
               </div>
 
-              <div className="flex items-center justify-between bg-slate-700/40 rounded-xl px-4 py-3">
+              <div className="flex items-center justify-between bg-slate-700/40 rounded-xl px-4 py-3 m:gap-3">
                 <div>
                   <p className="text-white text-sm font-medium">Disponible</p>
                   <p className="text-slate-500 text-xs">El producto aparece en el menú de ventas</p>
                 </div>
                 <button type="button" onClick={() => setForm(f => ({ ...f, isAvailable: !f.isAvailable }))}
-                  className={`w-12 h-6 rounded-full transition-colors relative ${form.isAvailable ? 'bg-blue-600' : 'bg-slate-600'}`}>
+                  className={`w-12 h-6 rounded-full transition-colors relative m:shrink-0 ${form.isAvailable ? 'bg-blue-600' : 'bg-slate-600'}`}>
                   <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${form.isAvailable ? 'translate-x-6' : 'translate-x-0'}`} />
                 </button>
               </div>
@@ -715,7 +717,7 @@ export default function ProductsPage() {
               )}
 
             </div>
-            <div className="flex gap-3 px-6 py-4 border-t border-slate-700">
+            <div className="flex gap-3 px-6 py-4 border-t border-slate-700 m:px-4">
               <button onClick={() => setShowModal(false)}
                 className="flex-1 bg-slate-700 hover:bg-slate-600 text-white py-2.5 rounded-xl text-sm font-medium transition">Cancelar</button>
               <button onClick={handleSave} disabled={saving}

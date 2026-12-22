@@ -56,16 +56,16 @@ function QrDetailModal({
   const Row = ({ label, value }: { label: string; value: React.ReactNode }) => (
     <div className="flex items-start justify-between gap-3 text-sm py-1.5 border-b border-slate-700/40 last:border-0">
       <span className="text-slate-400 shrink-0">{label}</span>
-      <span className="text-slate-200 text-right">{value}</span>
+      <span className="text-slate-200 text-right m:min-w-0 m:[overflow-wrap:anywhere]">{value}</span>
     </div>
   );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-md bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-700 shrink-0">
+        <div className="flex items-start justify-between px-6 py-4 border-b border-slate-700 shrink-0 m:px-4 m:gap-2">
           <div>
-            <h2 className="text-white font-black text-xl">{money(qr.monto, qr.moneda || currency)}</h2>
+            <h2 className="text-white font-black text-xl m:text-lg">{money(qr.monto, qr.moneda || currency)}</h2>
             <p className="text-slate-500 text-xs mt-0.5">{formatDateTime(qr.createdAt)}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -76,7 +76,7 @@ function QrDetailModal({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="flex-1 overflow-y-auto px-6 py-4 m:px-4">
           <Row label="Estado" value={STATUS_LABEL[qr.status]} />
           <Row label="Monto" value={money(qr.monto, qr.moneda || currency)} />
           <Row label="Sucursal" value={branchName} />
@@ -89,7 +89,7 @@ function QrDetailModal({
             </>
           )}
           {qr.orderId && <Row label="Pedido asociado" value={`#${qr.orderId}`} />}
-          <Row label="Referencia" value={<span className="font-mono text-xs">{qr.alias}</span>} />
+          <Row label="Referencia" value={<span className="font-mono text-xs m:break-all">{qr.alias}</span>} />
         </div>
       </div>
     </div>
@@ -151,8 +151,8 @@ export default function QrPaymentPage() {
   return (
     <div className="flex-1 flex flex-col bg-slate-900 min-h-0 overflow-hidden">
       {/* Header */}
-      <div className="px-6 py-4 border-b border-slate-700/50 shrink-0">
-        <h1 className="text-white font-black text-2xl">Cobros con QR</h1>
+      <div className="px-6 py-4 border-b border-slate-700/50 shrink-0 m:px-3 m:py-3">
+        <h1 className="text-white font-black text-2xl m:text-lg">Cobros con QR</h1>
         <p className="text-slate-500 text-sm">
           Pagos QR de <span className="text-slate-300">{activeBranchLabel}</span> · más recientes arriba
         </p>
@@ -167,7 +167,7 @@ export default function QrPaymentPage() {
       </div>
 
       {/* List */}
-      <div className="flex-1 overflow-y-auto px-6 py-4">
+      <div className="flex-1 overflow-y-auto px-6 py-4 m:px-3 m:py-3">
         {loading ? (
           <p className="text-slate-500 text-sm text-center py-10">Cargando pagos…</p>
         ) : rows.length === 0 ? (
@@ -180,8 +180,8 @@ export default function QrPaymentPage() {
               <button key={qr.id} onClick={() => setSelected(qr)}
                 className="w-full text-left bg-slate-800 hover:bg-slate-700/70 border border-slate-700/50 rounded-xl px-4 py-3 flex items-center justify-between gap-3 transition">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p className="text-white text-sm font-bold">{money(qr.monto, qr.moneda || currency)}</p>
+                  <div className="flex items-center gap-2 m:min-w-0">
+                    <p className="text-white text-sm font-bold m:shrink-0">{money(qr.monto, qr.moneda || currency)}</p>
                     {qr.payerName && (
                       <span className="text-slate-400 text-xs truncate">· {qr.payerName}</span>
                     )}
@@ -201,17 +201,17 @@ export default function QrPaymentPage() {
 
       {/* Paginación */}
       {total > 0 && (
-        <div className="shrink-0 border-t border-slate-700/50 px-6 py-3 flex items-center justify-between">
+        <div className="shrink-0 border-t border-slate-700/50 px-6 py-3 flex items-center justify-between m:px-3 m:gap-2">
           <span className="text-slate-500 text-xs">
             {total} cobro(s) · página {page} de {totalPages}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 m:shrink-0">
             <button onClick={goPrev} disabled={loading || page <= 1}
-              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition">
+              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition m:px-2.5">
               ← Anterior
             </button>
             <button onClick={goNext} disabled={loading || page >= totalPages}
-              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition">
+              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-slate-800 text-slate-300 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition m:px-2.5">
               Siguiente →
             </button>
           </div>

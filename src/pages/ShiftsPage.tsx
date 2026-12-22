@@ -84,7 +84,7 @@ function PrintButton({ shiftId, token, orgName }: { shiftId: number; token: stri
       <button
         onClick={handlePrint}
         disabled={loading}
-        className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 hover:text-white rounded-xl text-sm font-medium transition disabled:opacity-50">
+        className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-300 hover:text-white rounded-xl text-sm font-medium transition disabled:opacity-50 m:px-3 m:text-xs m:whitespace-nowrap">
         {loading ? (
           <span className="w-3.5 h-3.5 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
         ) : (
@@ -115,9 +115,9 @@ function SummaryModal({ shiftId, token, orgName, onClose }: { shiftId: number; t
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <div className="w-full max-w-md bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 shrink-0">
-          <div>
-            <h2 className="text-white font-bold text-lg">Resumen del turno</h2>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-700 shrink-0 m:px-4 m:gap-2">
+          <div className="m:min-w-0">
+            <h2 className="text-white font-bold text-lg m:text-base">Resumen del turno</h2>
             {s && <p className="text-slate-400 text-xs mt-0.5">{s.shift.branch.name} · {s.shift.user?.name ?? 'Sistema'}</p>}
           </div>
           <div className="flex items-center gap-2">
@@ -131,7 +131,7 @@ function SummaryModal({ shiftId, token, orgName, onClose }: { shiftId: number; t
             <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : s ? (
-          <div className="px-6 py-5 space-y-3 overflow-y-auto flex-1">
+          <div className="px-6 py-5 space-y-3 overflow-y-auto flex-1 m:px-4">
             {/* Horario */}
             <div className="bg-slate-700/40 rounded-xl px-4 py-3 flex items-center justify-between text-sm">
               <div>
@@ -304,10 +304,10 @@ function inPeriod(dateStr: string, period: Period): boolean {
 
 function PeriodFilter({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
   return (
-    <div className="flex gap-1 bg-slate-800 border border-slate-700/50 rounded-xl p-1">
+    <div className="flex gap-1 bg-slate-800 border border-slate-700/50 rounded-xl p-1 m:flex-1">
       {PERIOD_LABELS.map(({ key, label }) => (
         <button key={key} onClick={() => onChange(key)}
-          className={`px-3 py-1 rounded-lg text-xs font-semibold transition ${
+          className={`px-3 py-1 rounded-lg text-xs font-semibold transition m:flex-1 m:py-1.5 ${
             value === key ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
           }`}>
           {label}
@@ -360,14 +360,14 @@ export default function ShiftsPage() {
       )}
 
       {/* Header */}
-      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5 flex items-center justify-between gap-4">
+      <div className="shrink-0 border-b border-slate-700/50 px-6 py-5 flex items-center justify-between gap-4 m:flex-col m:items-stretch m:px-3 m:py-3 m:gap-2">
         <div>
-          <h1 className="text-xl font-bold text-white">Turnos</h1>
-          <p className="text-slate-400 text-sm mt-0.5">
+          <h1 className="text-xl font-bold text-white m:hidden">Turnos</h1>
+          <p className="text-slate-400 text-sm mt-0.5 m:mt-0 m:text-xs">
             {loading ? 'Cargando...' : `${openCount} abierto(s) · ${closedCount} cerrado(s)`}
           </p>
         </div>
-        <div className="flex items-center gap-3 flex-wrap justify-end">
+        <div className="flex items-center gap-3 flex-wrap justify-end m:flex-nowrap m:gap-2">
           <PeriodFilter value={period} onChange={setPeriod} />
           <button onClick={load}
             className="text-sm text-slate-400 hover:text-white hover:bg-slate-700 px-3 py-2 rounded-xl transition">
@@ -377,10 +377,10 @@ export default function ShiftsPage() {
       </div>
 
       {/* Filtros estado */}
-      <div className="shrink-0 border-b border-slate-700/50 px-6 py-3 flex gap-2">
+      <div className="shrink-0 border-b border-slate-700/50 px-6 py-3 flex gap-2 m:px-3 m:py-2 m:overflow-x-auto m:[&::-webkit-scrollbar]:hidden m:[scrollbar-width:none]">
         {([['all', 'Todos', periodShifts.length], ['open', 'Abiertos', openCount], ['closed', 'Cerrados', closedCount]] as const).map(([key, label, count]) => (
           <button key={key} onClick={() => setFilter(key)}
-            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition ${
+            className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium transition m:shrink-0 m:whitespace-nowrap m:px-3 ${
               filter === key ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white hover:bg-slate-700/50'
             }`}>
             {label}
@@ -392,7 +392,7 @@ export default function ShiftsPage() {
       </div>
 
       {/* Grid */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-6 m:p-3">
         {loading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[1,2,3].map(i => <div key={i} className="h-52 rounded-xl bg-slate-800 border border-slate-700/50 animate-pulse" />)}
@@ -404,7 +404,7 @@ export default function ShiftsPage() {
             <p className="text-slate-600 text-sm mt-1">Los turnos aparecerán cuando el cajero abra la caja</p>
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 m:gap-3">
             {filtered.map(shift => (
               <ShiftCard key={shift.id} shift={shift} onViewSummary={setSelectedId} />
             ))}

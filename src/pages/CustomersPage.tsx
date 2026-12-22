@@ -71,10 +71,10 @@ export default function CustomersPage() {
   return (
     <div className="flex flex-col flex-1 min-h-0 overflow-hidden bg-slate-800">
       {/* Header */}
-      <div className="px-6 py-5 border-b border-slate-700/50 bg-slate-900 flex items-center justify-between gap-4 flex-wrap shrink-0">
+      <div className="px-6 py-5 border-b border-slate-700/50 bg-slate-900 flex items-center justify-between gap-4 flex-wrap shrink-0 m:px-3 m:py-3 m:gap-2">
         <div>
-          <h1 className="text-white font-black text-xl">Clientes</h1>
-          <p className="text-slate-400 text-sm mt-0.5">
+          <h1 className="text-white font-black text-xl m:hidden">Clientes</h1>
+          <p className="text-slate-400 text-sm mt-0.5 m:mt-0 m:text-xs">
             {loading ? '...' : `${customers.length} cliente${customers.length !== 1 ? 's' : ''} registrado${customers.length !== 1 ? 's' : ''}`}
           </p>
         </div>
@@ -86,7 +86,7 @@ export default function CustomersPage() {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Buscar por nombre o teléfono..."
-            className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full bg-slate-800 border border-slate-700 rounded-xl pl-9 pr-4 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base m:py-2"
           />
           {search && (
             <button
@@ -98,7 +98,7 @@ export default function CustomersPage() {
       </div>
 
       {/* Table */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-6 m:p-3">
         {loading ? (
           <div className="space-y-3">
             {[...Array(5)].map((_, i) => (
@@ -207,7 +207,7 @@ export default function CustomersPage() {
       {/* Edit modal */}
       {editing && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setEditing(null)}>
-          <div className="bg-slate-800 border border-slate-700/50 rounded-2xl w-full max-w-sm p-6 space-y-4" onClick={e => e.stopPropagation()}>
+          <div className="bg-slate-800 border border-slate-700/50 rounded-2xl w-full max-w-sm p-6 space-y-4 m:p-4" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between">
               <h2 className="text-white font-bold text-base">Editar cliente</h2>
               <button onClick={() => setEditing(null)} className="text-slate-500 hover:text-white text-xl leading-none">×</button>
@@ -220,7 +220,7 @@ export default function CustomersPage() {
                   value={editing.name}
                   onChange={e => setEditing(p => p ? { ...p, name: e.target.value } : p)}
                   placeholder="Ej: Juan García"
-                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base"
                 />
               </div>
               <div>
@@ -230,7 +230,7 @@ export default function CustomersPage() {
                   value={editing.email}
                   onChange={e => setEditing(p => p ? { ...p, email: e.target.value } : p)}
                   placeholder="Ej: juan@correo.com"
-                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full bg-slate-700/60 border border-slate-600 rounded-xl px-3 py-2.5 text-white text-sm placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 m:text-base"
                 />
               </div>
             </div>
